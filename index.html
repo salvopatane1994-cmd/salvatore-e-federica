@@ -132,9 +132,11 @@
      lo sfondo della pagina (cornice, titolo, nomi, data)
      resta sempre visibile e uguale, il video segue la
      sequenza approvata e a fine corsa si dissolve nella hero */
-  #video-apertura{position:absolute;left:50%;top:47%;z-index:60;
-    display:none;width:min(97vw,600px);aspect-ratio:720/800;
-    transform:translate(-50%,-50%);object-fit:cover;
+  /* Dimensioni e posizione vengono calcolate al tocco in base
+     alla busta vera della pagina: la busta del video coincide
+     pixel per pixel con quella ferma, nessun ingrandimento */
+  #video-apertura{position:absolute;left:0;top:0;z-index:60;
+    display:none;aspect-ratio:720/800;object-fit:cover;
     background:#ece0c4;opacity:1;transition:opacity .6s ease}
   #busta:focus-visible{outline:2px solid rgba(150,105,45,.85);
     outline-offset:-10px}
@@ -2263,6 +2265,15 @@
     if (!v || riduciMovimento) { avviaTransizioneClassica(); return; }
     transizioneInCorso = true;
     busta.classList.add('in-apertura');
+    /* La busta nel fotogramma del video occupa x 4,2%-95,8% e
+       y 27,8%-84,1%: il video viene dimensionato e posizionato
+       perché quella busta coincida con la busta della pagina,
+       che resta ferma dov'è — al tocco non si ingrandisce nulla */
+    var rp = bustaPalco.getBoundingClientRect();
+    var largV = rp.width / 0.916;
+    v.style.width = largV + 'px';
+    v.style.left = (rp.left - 0.042 * largV) + 'px';
+    v.style.top = (rp.top - 0.278 * largV * (800 / 720)) + 'px';
     v.style.display = 'block';
     var finito = false;
     function chiudi() {
