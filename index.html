@@ -275,17 +275,16 @@
   .busta-palco .corpo{position:absolute;inset:0;z-index:0;border-radius:6px;
     background:url(assets/asset-02-21378d59257a.webp) center/100% 100% no-repeat #07162c}
   /* Interno della busta vista da aperta: la stessa foto del
-     corpo ma scurita e ritagliata alla zona sopra la tasca,
-     punta del lembo disegnato compresa. Compare quando il
-     lembo vero si e' ribaltato: al suo posto non deve restare
-     il lembo disegnato nella foto, ma l'interno in ombra da
-     cui la lettera esce */
+     corpo ma scurita e ritagliata alla zona sopra la linea
+     del sigillo. Compare quando il lembo vero si e' ribaltato:
+     al suo posto non deve restare il lembo disegnato nella
+     foto, ma l'interno in ombra da cui la lettera esce */
   .interno-dietro{position:absolute;inset:0;z-index:0;opacity:0;
     pointer-events:none;border-radius:6px;
     will-change:opacity;backface-visibility:hidden;
     background:url(assets/asset-02-21378d59257a.webp) center/100% 100% no-repeat #07162c;
     filter:brightness(.5) saturate(.85);
-    clip-path:polygon(0% 0%,100% 0%,100% 62%,65% 49%,50% 57.5%,35% 49%,0% 62%)}
+    clip-path:polygon(0% 0%,100% 0%,100% 57.5%,0% 57.5%)}
   /* Durante l'apertura la lettera deve poter salire sopra il
      bordo della busta: il palco smette di ritagliare (i singoli
      strati portano già i loro angoli arrotondati, il riflesso
@@ -2172,13 +2171,16 @@
        disegnato compreso: se restasse intero, la lettera
        uscirebbe da dietro un lembo ancora chiuso (la lastra
        scura segnalata da Salvatore). A lembo vero ormai
-       ribaltato, il pannello viene ritagliato sulla sola tasca:
-       resta il bordo della bocca (in alto al centro, dove era
-       il sigillo) e la lettera esce da li', non da sopra */
+       ribaltato, il pannello viene ritagliato con un taglio
+       DRITTO all'altezza del sigillo (57,5%): sopra resta solo
+       l'interno, sotto la tasca. Bocca dritta, cosi' il bordo
+       basso della lettera resta dritto mentre esce dal punto
+       del sigillo (un ritaglio a V lo deformava a bandiera,
+       segnalato da Salvatore il 18/12 sera) */
     if (tasca) anima(tasca,
-      [{ clipPath: 'polygon(0% 0%, 35% 0%, 50% 0%, 65% 0%, 100% 0%, 100% 100%, 0% 100%)',
+      [{ clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
          offset: 0 },
-       { clipPath: 'polygon(0% 62%, 35% 49%, 50% 57.5%, 65% 49%, 100% 62%, 100% 100%, 0% 100%)',
+       { clipPath: 'polygon(0% 57.5%, 100% 57.5%, 100% 100%, 0% 100%)',
          offset: 1 }],
       { delay: 1250, duration: 450, easing: 'ease-in-out' });
     /* Dietro la lettera compare l'interno in ombra della
@@ -2192,7 +2194,7 @@
        appoggiati sulla carta */
     anima(sigilloResto,
       [{ opacity: 1 }, { opacity: 0 }],
-      { delay: 1450, duration: 350, easing: 'ease-out' });
+      { delay: 1200, duration: 300, easing: 'ease-out' });
     /* 3) La lettera sale dalla bocca superiore, a lembo già
        ribaltato: stacco lento per attrito, scivolamento morbido,
        assestamento intera sopra la busta col bordo basso appena
@@ -2210,7 +2212,7 @@
       { delay: 1500, duration: 1550, easing: 'cubic-bezier(.42,.04,.3,1)' });
     anima(letteraLuce,
       [{ opacity: 0.55 }, { opacity: 0 }],
-      { delay: 1500, duration: 1150, easing: 'ease-out' });
+      { delay: 1500, duration: 650, easing: 'ease-out' });
     anima(letteraOmbra,
       [{ opacity: 0 }, { opacity: 1 }],
       { delay: 1760, duration: 900, easing: 'ease-out' });
