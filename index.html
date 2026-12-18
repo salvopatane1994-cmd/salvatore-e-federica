@@ -2264,22 +2264,61 @@
     if (!v || riduciMovimento) { avviaTransizioneClassica(); return; }
     transizioneInCorso = true;
     busta.classList.add('in-apertura');
+    /* Sequenza come nell'apertura registrata: PRIMA titolo,
+       nomi, data, pulsante e cornice sfumano via piano, mentre
+       la busta resta ferma dov'è; il momento di sigillo, lembo
+       e lettera lo fa il video approvato, al posto della busta;
+       alla fine il video si espande appena e si dissolve nella
+       hero, come la lettera nella registrazione */
+    var DOLCE2 = 'cubic-bezier(.45,.05,.25,1)';
+    function sfuma(el, quadri, opz) {
+      opz.fill = 'both';
+      if (!opz.easing) opz.easing = DOLCE2;
+      var a = el.animate(quadri, opz);
+      animazioni.push(a);
+      return a;
+    }
+    sfuma(tocca, [{ opacity: 0.95 }, { opacity: 0 }],
+      { delay: 80, duration: 700, easing: 'ease-in-out' });
+    sfuma(invitati,
+      [{ opacity: 1, transform: 'translateY(0px)' },
+       { opacity: 0, transform: 'translateY(-12px)' }],
+      { delay: 180, duration: 1150, easing: 'ease-in-out' });
+    sfuma(sottoBusta,
+      [{ opacity: 1, transform: 'translateY(0px)' },
+       { opacity: 0, transform: 'translateY(12px)' }],
+      { delay: 180, duration: 1150, easing: 'ease-in-out' });
+    sfuma(cornice,
+      [{ opacity: 1, transform: 'scale(1)' },
+       { opacity: 0, transform: 'scale(1.018)' }],
+      { delay: 260, duration: 1250, easing: 'ease-in-out' });
+    if (alone) sfuma(alone,
+      [{ opacity: getComputedStyle(alone).opacity }, { opacity: 0 }],
+      { delay: 260, duration: 1250, easing: 'ease-in-out' });
     /* La busta nel fotogramma del video occupa x 4,2%-95,8% e
        y 27,8%-84,1%: il video viene dimensionato e posizionato
        perché quella busta coincida con la busta della pagina,
-       che resta ferma dov'è — al tocco non si ingrandisce nulla */
+       che resta ferma dov'è — al tocco non si ingrandisce nulla.
+       La busta della pagina sotto il video viene nascosta:
+       il video la sostituisce in tutto, senza doppioni */
     var rp = bustaPalco.getBoundingClientRect();
     var largV = rp.width / 0.916;
     v.style.width = largV + 'px';
     v.style.left = (rp.left - 0.042 * largV) + 'px';
     v.style.top = (rp.top - 0.278 * largV * (800 / 720)) + 'px';
     v.style.display = 'block';
+    bustaPalco.style.visibility = 'hidden';
     var finito = false;
     function chiudi() {
       if (finito) return;
       finito = true;
-      v.style.opacity = '0';
-      setTimeout(fineTransizione, 650);
+      /* La lettera viene verso chi guarda e si dissolve
+         nella hero: il video si espande appena e sfuma */
+      v.animate(
+        [{ opacity: 1, transform: 'scale(1)' },
+         { opacity: 0, transform: 'scale(1.05)' }],
+        { duration: 900, easing: 'ease-in-out', fill: 'both' });
+      setTimeout(fineTransizione, 900);
     }
     v.addEventListener('ended', chiudi);
     setTimeout(chiudi, 9000);
@@ -2289,6 +2328,9 @@
         if (finito) return;
         finito = true;
         v.style.display = 'none';
+        bustaPalco.style.visibility = '';
+        animazioni.forEach(function (a) { a.cancel(); });
+        animazioni = [];
         transizioneInCorso = false;
         busta.classList.remove('in-apertura');
         avviaTransizioneClassica();
