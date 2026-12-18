@@ -13,6 +13,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/asset-01-361e06f7e6d7.woff2" crossorigin>
 <link rel="preload" as="image" href="assets/asset-02-21378d59257a.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/asset-03-38af6680c28e.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/asset-4638c84cfce2.webp">
 <link rel="preload" as="image" href="assets/asset-04-e0179e36e131.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/asset-05-a6651e81218c.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/asset-06-e4e1c2c87aa6.webp" fetchpriority="high">
@@ -247,7 +248,7 @@
     border-radius:6px;overflow:hidden;
     box-shadow:0 26px 54px rgba(74,50,16,.27),
       0 6px 18px rgba(74,50,16,.18),0 1px 4px rgba(74,50,16,.16);
-    perspective:calc(min(78svw,62svh,560px) * 10);
+    perspective:calc(min(78svw,62svh,560px) * 4.4);
     animation:busta-entra .95s cubic-bezier(.22,.61,.21,1) .2s both,
       busta-galleggia 7s ease-in-out 1.6s infinite alternate}
   @keyframes busta-entra{
@@ -295,6 +296,37 @@
      dà profondità senza linee doppie; svanisce mentre il lembo sale */
   .ombra-lembo{position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none;
     will-change:opacity;backface-visibility:hidden}
+  /* Ombra proiettata dal lembo aperto sulla pergamena sopra la
+     busta: stessa sagoma del lembo ribaltato, sfocata e spostata
+     appena verso l'alto, così il lembo poggia visivamente sulla
+     scena invece di galleggiare come un coperchio separato.
+     Compare solo a ribaltamento quasi completo, in dissolvenza */
+  .ombra-lembo-aperto{position:absolute;left:2%;right:2%;top:-55.5%;
+    height:56.5%;z-index:0;opacity:0;pointer-events:none;
+    will-change:opacity,transform;backface-visibility:hidden;
+    clip-path:polygon(0 100%,0 39%,3% 37%,47% 3.5%,50% 2%,
+      53% 3.5%,97% 37%,100% 39%,100% 100%);
+    filter:blur(16px);transform:translateY(-4px);
+    background:radial-gradient(78% 72% at 50% 88%,
+      rgba(74,50,16,.5) 0%,rgba(74,50,16,.26) 46%,
+      rgba(74,50,16,0) 68%)}
+  /* Piega della cerniera lungo il bordo superiore del corpo:
+     una fascia d'ombra morbida che si approfondisce mentre il
+     lembo si solleva, con un filo di luce sottile sul bordo
+     stesso. È il segno fisico che il lembo è attaccato e
+     piegato lì, non incollato sopra: sta sopra il pannello
+     frontale e sotto la lettera che esce */
+  .cerniera{position:absolute;left:0;right:0;top:0;height:10%;
+    z-index:5;opacity:0;pointer-events:none;
+    will-change:opacity;backface-visibility:hidden;
+    background:linear-gradient(180deg,rgba(2,6,16,.62) 0%,
+      rgba(2,6,16,.3) 42%,rgba(2,6,16,.08) 72%,
+      rgba(2,6,16,0) 100%)}
+  .cerniera::after{content:"";position:absolute;left:0;right:0;top:0;
+    height:1px;
+    background:linear-gradient(90deg,rgba(212,175,105,0) 4%,
+      rgba(232,200,126,.4) 30%,rgba(255,232,170,.55) 50%,
+      rgba(232,200,126,.4) 70%,rgba(212,175,105,0) 96%)}
   /* Ombra interna della bocca: la zona sotto le diagonali
      del lembo — il pentagono che il lembo copre da chiuso —
      in ombra morbida, più profonda verso la punta, come
@@ -442,7 +474,8 @@
   /* Lembo a due facce, incernierato sul bordo superiore:
      ruotando verso chi guarda mostra la fodera, si ribalta
      sopra/dietro il bordo superiore con una lieve oltrecorsa
-     e si assesta APERTO a 180°, come il lembo di una vera
+     e si assesta APERTO a 174°, appena reclinato
+     indietro come la carta di una vera
      busta aperta: attaccato alla cerniera, visibile sopra la
      busta con la fodera e il filo dorato sottile, parte della
      busta e non un pezzo separato. La metà alta del sigillo
@@ -466,8 +499,9 @@
       10.6% 71.3%,6.4% 68.2%,2.1% 64.1%,0 62.2%);
     --lembo-retro-clip:polygon(0 100%,100% 100%,100% 37.8%,
       97.9% 35.9%,93.6% 31.8%,89.4% 28.7%,85.1% 25.8%,80.8% 22.5%,
-      76.6% 19.4%,72.3% 16.5%,68.1% 13.4%,63.8% 10.7%,50% 0.3%,
-      36.2% 10.7%,31.9% 13.4%,27.7% 16.5%,23.4% 19.4%,19.2% 22.5%,
+      76.6% 19.4%,72.3% 16.5%,68.1% 13.4%,63.8% 10.7%,55.5% 3.4%,
+      50% 1.6%,44.5% 3.4%,36.2% 10.7%,31.9% 13.4%,27.7% 16.5%,
+      23.4% 19.4%,19.2% 22.5%,
       14.9% 25.8%,10.6% 28.7%,6.4% 31.8%,2.1% 35.9%,0 37.8%)}
   /* Faccia esterna del lembo: velluto, ombreggiatura e metà
      sigillo. Sparisce da sola oltre i 90°, quando il lembo
@@ -491,27 +525,88 @@
     background:linear-gradient(180deg,rgba(255,226,170,.16) 0%,
       rgba(6,12,28,.06) 38%,rgba(4,8,20,.5) 100%)}
   /* Fodera interna del lembo, visibile solo a lembo ribaltato:
-     blu notte appena più chiaro del velluto, in ombra verso
-     la cerniera, con un riflesso morbido e il filo dorato sul
-     bordo (il fondo dorato resta visibile come cornice perché
-     la fodera è ritagliata appena più piccola). Il ritaglio è
-     specchiato in verticale: la rotazione di 180° della faccia
-     lo riporta con la punta in basso, come la faccia esterna */
-  .lembo-retro{position:absolute;inset:0;border-radius:6px;
+     NON un colore piatto disegnato, ma la stessa materia del
+     corpo — la fotografia del velluto blu notte con la sua
+     grana e le sue luci irregolari — perché da aperto il lembo
+     deve restare lo stesso oggetto fisico di quando è chiuso.
+     Sopra la foto, solo luce modellata: più scuro vicino alla
+     cerniera (in locale è il fondo della faccia: la doppia
+     rotazione lo rimette contro il bordo superiore della
+     busta), una piega d'ombra morbida a un terzo dall'alto
+     dove la carta si incurva, due riflessi decentrati e mai
+     simmetrici come il pelo del velluto prende la luce, e la
+     punta appena più in ombra. Niente fondo dorato a cornice:
+     il filo d'oro vive solo sui due lati obliqui (i due
+     elementi .filo-oro), sottile come lo spessore dorato del
+     taglio carta che si vede da chiuso. Il ritaglio è
+     specchiato in verticale: la rotazione della faccia lo
+     riporta con la punta in alto, come la faccia esterna */
+  .lembo-retro{position:absolute;inset:0;
     transform:rotateX(180deg) translateZ(1px);
     -webkit-backface-visibility:hidden;backface-visibility:hidden;
     clip-path:var(--lembo-retro-clip);
-    background:linear-gradient(180deg,#c9a45c 0%,#a37f3e 55%,#7d5f2c 100%)}
+    background:#0b1a33}
   .lembo-retro::before{content:"";position:absolute;inset:0;
-    clip-path:var(--lembo-retro-clip);
-    transform:scale(.976,.962);transform-origin:50% 100%;
     background:
-      linear-gradient(115deg,transparent 30%,
-        rgba(255,226,170,.1) 48%,transparent 66%),
-      radial-gradient(90% 70% at 50% 16%,
-        rgba(255,214,150,.15) 0%,rgba(255,214,150,0) 60%),
-      linear-gradient(180deg,#1e335c 0%,#15284c 42%,
-        #0d1c38 78%,#08142a 100%)}
+      linear-gradient(180deg,rgba(5,10,24,.15) 0%,
+        rgba(5,10,24,.24) 100%),
+      linear-gradient(180deg,rgba(4,9,22,.34) 0%,
+        rgba(4,9,22,0) 20%),
+      radial-gradient(58% 46% at 34% 34%,
+        rgba(148,175,220,.13) 0%,rgba(148,175,220,0) 62%),
+      radial-gradient(46% 40% at 71% 52%,
+        rgba(120,148,198,.07) 0%,rgba(120,148,198,0) 60%),
+      linear-gradient(115deg,transparent 32%,
+        rgba(255,226,170,.05) 49%,transparent 67%),
+      url(assets/asset-4638c84cfce2.webp) center 26%/cover no-repeat #0d1c38}
+  /* Modellazione sopra la foto: ombra profonda verso la
+     cerniera, fascia di curvatura dove il lembo si piega
+     durante la rotazione e resta come piega morbida a lembo
+     assestato, velo scuro laterale ai bordi come sul corpo */
+  .lembo-retro::after{content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(180deg,rgba(3,7,17,0) 58%,
+        rgba(3,7,17,.22) 80%,rgba(3,7,17,.58) 100%),
+      linear-gradient(180deg,rgba(3,7,17,0) 26%,
+        rgba(3,7,17,.16) 35%,rgba(255,232,190,.05) 41%,
+        rgba(3,7,17,0) 50%),
+      linear-gradient(90deg,rgba(3,7,17,.28) 0%,
+        rgba(3,7,17,0) 13%,rgba(3,7,17,0) 87%,
+        rgba(3,7,17,.28) 100%)}
+  /* Fascia di luce della piega: durante la rotazione scorre
+     sulla fodera seguendo la curvatura della carta, poi resta
+     appena accennata. La timeline la anima in transform e
+     opacity; da ferma è invisibile */
+  .lembo-retro-luce{position:absolute;left:-6%;right:-6%;top:0;
+    height:52%;opacity:0;pointer-events:none;
+    will-change:transform,opacity;backface-visibility:hidden;
+    transform:translateY(88%);
+    background:linear-gradient(180deg,rgba(255,236,196,0) 0%,
+      rgba(255,236,196,.13) 46%,rgba(160,185,225,.07) 62%,
+      rgba(255,236,196,0) 100%)}
+  /* Filo dorato del taglio carta: solo lungo i due lati
+     obliqui del lembo, come da chiuso. Due segmenti sottili
+     ruotati sull'angolo esatto delle diagonali della faccia
+     (16,9°: salita 37,5% su metà larghezza, nel rapporto della
+     scatola del lembo), con gradiente metallico irregolare,
+     un'ombra di spessore sotto e le estremità sfumate: niente
+     contorno sul lato della cerniera né effetto cornice */
+  .filo-oro{position:absolute;top:37.8%;width:52.4%;height:.5cqw;
+    min-height:1.6px;pointer-events:none;border-radius:2px;
+    background:linear-gradient(90deg,
+      rgba(146,110,52,.0) 0%,rgba(146,110,52,.75) 7%,
+      rgba(214,175,105,.95) 30%,rgba(246,214,145,1) 52%,
+      rgba(198,156,84,.9) 76%,rgba(146,110,52,.55) 100%);
+    box-shadow:0 1px 1px rgba(2,6,16,.45),
+      0 -1px 1px rgba(255,240,200,.14)}
+  .filo-oro.sx{left:0;transform-origin:0 50%;
+    transform:rotate(-16.9deg)}
+  .filo-oro.dx{right:0;transform-origin:100% 50%;
+    transform:rotate(16.9deg);
+    background:linear-gradient(270deg,
+      rgba(146,110,52,0) 0%,rgba(146,110,52,.75) 7%,
+      rgba(214,175,105,.95) 30%,rgba(246,214,145,1) 52%,
+      rgba(198,156,84,.9) 76%,rgba(146,110,52,.55) 100%)}
   /* Sigillo oro S&F sulla punta del lembo, centrato sull'asse:
      monogramma diagonale dentro la cornice a rami d'ulivo,
      limoni e zagara. Pulito, senza alone né bagliore attorno:
@@ -638,7 +733,7 @@
   @media (min-aspect-ratio:1/1){
     .busta-scena{padding:6svh 20px 4svh}
     .busta-palco{width:min(78svw,56svh,560px);
-      perspective:calc(min(78svw,56svh,560px) * 10)}
+      perspective:calc(min(78svw,56svh,560px) * 4.4)}
     .tocca{margin-top:18px}
   }
   /* Schermi bassi e larghi: la composizione si compatta senza
@@ -1549,6 +1644,7 @@
     <div class="spazio spazio-alto"></div>
     <div class="busta-involucro">
     <div class="busta-palco">
+      <div class="ombra-lembo-aperto"></div>
       <div class="corpo"></div>
       <svg class="ombra-lembo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <polyline points="0,36.6 50,57.7 100,36.6" fill="none"
@@ -1570,6 +1666,7 @@
       </div>
       <div class="tasca"></div>
       <div class="tasca-pulita"></div>
+      <div class="cerniera"></div>
       <span class="bagliore-sigillo"></span>
       <img class="sigillo-resto" src="assets/asset-04-e0179e36e131.webp" alt="">
       <div class="lembo">
@@ -1579,7 +1676,11 @@
           <img class="sigillo" src="assets/asset-04-e0179e36e131.webp" alt="" fetchpriority="high">
           <span class="luccichio-sigillo"></span>
         </div>
-        <div class="lembo-retro"></div>
+        <div class="lembo-retro">
+          <span class="lembo-retro-luce"></span>
+          <span class="filo-oro sx"></span>
+          <span class="filo-oro dx"></span>
+        </div>
       </div>
       <span class="riflesso-velluto"></span>
     </div>
@@ -1921,6 +2022,9 @@
   var veloCaldo = veloLuce.querySelector('.velo-caldo');
   var lembo = busta.querySelector('.lembo');
   var lemboLuce = busta.querySelector('.lembo-luce');
+  var lemboRetroLuce = busta.querySelector('.lembo-retro-luce');
+  var ombraLemboAperto = busta.querySelector('.ombra-lembo-aperto');
+  var cerniera = busta.querySelector('.cerniera');
   var ombraLembo = busta.querySelector('.ombra-lembo');
   var interno = busta.querySelector('.interno');
   var fessura = busta.querySelector('.fessura');
@@ -2060,7 +2164,7 @@
      lembo unico si solleva in 3D sulla cerniera superiore con
      stacco lento, mostra la fodera blu notte col filo dorato
      sottile, si ribalta sopra/dietro il bordo e si assesta
-     aperto a 180°, sempre attaccato alla cerniera, un solo
+     aperto a 174°, appena reclinato, sempre attaccato alla cerniera, un solo
      pezzo continuo con la busta. Il fronte non cambia mai
      disegno: il pannello frontale con le pieghe vere (stessa
      immagine del corpo ritagliata sotto le diagonali) resta
@@ -2174,8 +2278,10 @@
        come in una vera busta: stacco lento dalla ceralacca
        appena spezzata, rotazione continua con prospettiva
        coerente verso chi guarda mostrando la fodera blu notte
-       col filo dorato sottile, lieve oltrecorsa oltre i 180°
-       e assestamento aperto a 180°, ribaltato sopra/dietro il
+       con la fodera in velluto fotografico e il filo dorato
+       sottile solo sui lati obliqui, lieve oltrecorsa a 179,5°
+       e assestamento aperto a 174°, appena reclinato indietro,
+       ribaltato sopra/dietro il
        bordo superiore e SEMPRE attaccato alla cerniera: un
        solo pezzo continuo con la busta, visibile sopra il
        bordo con la fodera. La metà alta del sigillo, attaccata
@@ -2194,11 +2300,11 @@
        { transform: 'rotateX(14deg)', offset: 0.16 },
        { transform: 'rotateX(46deg)', offset: 0.36 },
        { transform: 'rotateX(90deg)', offset: 0.55 },
-       { transform: 'rotateX(138deg)', offset: 0.74 },
-       { transform: 'rotateX(170deg)', offset: 0.88 },
-       { transform: 'rotateX(186deg)', offset: 0.96,
+       { transform: 'rotateX(136deg)', offset: 0.74 },
+       { transform: 'rotateX(166deg)', offset: 0.88 },
+       { transform: 'rotateX(179.5deg)', offset: 0.955,
          easing: 'ease-out' },
-       { transform: 'rotateX(180deg)', offset: 1 }],
+       { transform: 'rotateX(174deg)', offset: 1 }],
       { delay: 480, duration: 1750, easing: 'linear' });
     /* Appena il lembo supera i 90° (di taglio sulla cerniera,
        senza sovrapporsi al fronte) passa dietro pannelli e
@@ -2213,6 +2319,33 @@
     anima(lemboLuce,
       [{ opacity: 0 }, { opacity: 0.9 }],
       { delay: 480, duration: 1000, easing: 'ease-out' });
+    /* La piega si muove anche sulla fodera: mentre il lembo
+       ruota oltre i 90° una fascia di luce morbida scorre sulla
+       superficie seguendo la curvatura della carta, poi resta
+       appena accennata a lembo assestato — mai una piastra
+       rigida con luce uniforme */
+    anima(lemboRetroLuce,
+      [{ opacity: 0, transform: 'translateY(96%)', offset: 0 },
+       { opacity: 0, transform: 'translateY(96%)', offset: 0.3 },
+       { opacity: 0.85, transform: 'translateY(30%)', offset: 0.62 },
+       { opacity: 0.5, transform: 'translateY(-6%)', offset: 0.85 },
+       { opacity: 0.38, transform: 'translateY(-14%)', offset: 1 }],
+      { delay: 480, duration: 1750, easing: 'ease-out' });
+    /* La cerniera si approfondisce mentre il lembo si solleva:
+       la piega resta visibile sul bordo superiore del corpo
+       per tutta la salita della lettera */
+    anima(cerniera,
+      [{ opacity: 0 }, { opacity: 1 }],
+      { delay: 700, duration: 1000, easing: 'ease-out' });
+    /* L'ombra del lembo aperto si posa sulla pergamena solo a
+       ribaltamento quasi completo, spostata appena verso
+       l'alto: il lembo risulta appoggiato e attaccato, non un
+       pezzo separato comparso sopra la busta */
+    anima(ombraLemboAperto,
+      [{ opacity: 0, transform: 'translateY(-1px)', offset: 0 },
+       { opacity: 0, transform: 'translateY(-1px)', offset: 0.55 },
+       { opacity: 0.34, transform: 'translateY(-4px)', offset: 1 }],
+      { delay: 480, duration: 1750, easing: 'ease-out' });
     anima(ombraLembo,
       [{ opacity: 1 }, { opacity: 0 }],
       { delay: 650, duration: 750, easing: 'ease-out' });
