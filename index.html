@@ -113,10 +113,13 @@
        stesso tono del suo fondo, sfumato nella pagina: il
        rettangolo non si distingue e il video resta intatto */
   }
-  #alone-video{position:absolute;z-index:59;display:none;
-    pointer-events:none;border-radius:50%;
-    background:radial-gradient(ellipse at center,
-      rgba(233,223,199,1) 52%, rgba(233,223,199,0) 75%)}
+  /* Velo a tutto schermo del tono esatto del fondo video:
+     durante l'apertura non esiste nessun bordo interno allo
+     schermo, quindi nessun rettangolo e nessun alone */
+  #velo-video{position:absolute;inset:0;z-index:58;display:none;
+    pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 42%,
+      rgb(236,226,202) 0%, rgb(230,219,195) 55%, rgb(224,214,190) 100%)}
   #busta:focus-visible{outline:2px solid rgba(150,105,45,.85);
     outline-offset:-10px}
   /* Cornice siciliana alleggerita: doppia linea oro sottile tutto
@@ -1483,7 +1486,7 @@
 
 <div id="busta" role="button" tabindex="0" aria-label="Tocca per aprire l'invito di Salvatore e Federica">
   <video id="video-apertura" src="assets/apertura-busta-web.mp4" poster="assets/poster-busta.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
-  <div id="alone-video" aria-hidden="true"></div>
+  <div id="velo-video" aria-hidden="true"></div>
   <div class="cornice" aria-hidden="true">
     <img class="angolo-illustrato aa-as" src="assets/asset-06-e4e1c2c87aa6.webp" alt="" fetchpriority="high">
     <img class="angolo-illustrato aa-ad" src="assets/asset-07-f3340617e847.webp" alt="" fetchpriority="high">
@@ -2061,15 +2064,8 @@
     v.style.left = (rp.left - 0.042 * largV) + 'px';
     v.style.top = (rp.top - 0.278 * largV * (800 / 720)) + 'px';
     v.style.display = 'block';
-    var al = document.getElementById('alone-video');
-    if (al) {
-      var altV = largV * (800 / 720);
-      al.style.width = (largV * 1.3) + 'px';
-      al.style.height = (altV * 1.35) + 'px';
-      al.style.left = (rp.left - 0.042 * largV - largV * 0.15) + 'px';
-      al.style.top = (rp.top - 0.278 * altV - altV * 0.175) + 'px';
-      al.style.display = 'block';
-    }
+    var al = document.getElementById('velo-video');
+    if (al) al.style.display = 'block';
     bustaPalco.style.visibility = 'hidden';
     var finito = false;
     function chiudi() {
@@ -2089,7 +2085,7 @@
         if (finito) return;
         finito = true;
         v.style.display = 'none';
-        var al2 = document.getElementById('alone-video');
+        var al2 = document.getElementById('velo-video');
         if (al2) al2.style.display = 'none';
         bustaPalco.style.visibility = '';
         animazioni.forEach(function (a) { a.cancel(); });
