@@ -76,28 +76,36 @@
      del lembo, sotto nomi in calligrafia blu notte, data e
      pulsante. Molto respiro intorno a ogni elemento.
      L'apertura, il più realistica possibile, come una vera
-     busta che si apre: il sigillo oro si spezza lungo i bordi
-     del lembo con un bagliore caldo appena accennato nella
-     fessura, il lembo UNICO ruota in 3D sulla cerniera del
-     bordo superiore, mostra la fodera blu notte col filo
-     dorato e si ribalta dietro la busta restando APERTO e
-     visibile sopra il bordo, sempre attaccato e continuo con
-     la busta (stesso velluto, stessa fodera, ombra coerente
-     sulla cerniera): è parte della busta, non un pezzo a parte.
-     Il resto del sigillo scivola via e svanisce, e il pannello
-     frontale diventa subito una tasca pulita: il triangolo del
-     lembo disegnato nell'immagine del corpo si dissolve
-     mentre il lembo vero si solleva, così nel mezzo non resta
-     nessun secondo lembo e nessun poligono blu staccato. Solo
-     allora dalla bocca superiore sale la lettera pergamena
-     con i nomi in calligrafia, DAVANTI al lembo aperto (ne
-     copre il centro mentre esce) e occlusa dal pannello
-     frontale finché è dentro, poi esce intera sopra la busta.
-     Il blu visibile è solo: lembo aperto attaccato alla
-     cerniera + corpo/tasca della busta. Poi la lettera viene
-     verso chi guarda, si espande e si dissolve nella hero
-     mentre la pergamena di fondo svanisce nel tramonto.
-     Niente scintille, niente particelle.
+     busta che si apre a mano. La ceralacca si incrina e si
+     spezza in due metà lungo una frattura frastagliata: le
+     due metà NON spariscono e NON svaniscono — la metà alta
+     resta attaccata alla punta del lembo e lo segue mentre
+     si solleva, la metà bassa resta attaccata al corpo, sotto
+     la punta, e resta visibile sul fronte per tutta
+     l'apertura, come su una busta vera. Il lembo UNICO ruota
+     in 3D sulla cerniera del bordo superiore con stacco lento,
+     mostra la fodera blu notte col filo dorato sottile e si
+     ribalta sopra/dietro il bordo restando APERTO, sempre
+     attaccato e continuo con la busta: un solo pezzo, niente
+     pentagono separato nel mezzo e niente pezzi blu staccati
+     ai lati. Il corpo resta una busta vera per tutta
+     l'animazione: il pannello frontale è la stessa immagine
+     del corpo con le sue pieghe diagonali laterali e la
+     piega bassa, ritagliata sotto le diagonali del lembo —
+     mai un rettangolo blu piatto, mai un fronte che cambia
+     disegno a metà animazione; dietro, il pannello interno
+     scuro fa da interno della busta e la bocca in ombra è la
+     zona sotto le diagonali. Solo a lembo aperto la lettera
+     pergamena, più stretta della busta con margini laterali
+     visibili, scivola su dalla bocca in modo continuo:
+     davanti al pannello interno, dietro il pannello frontale
+     finché è dentro, con la sua ombra morbida sul corpo; a
+     lettera uscita i nomi e la data si leggono, poi la
+     lettera viene verso chi guarda, si espande appena e si
+     dissolve nella hero mentre la pergamena di fondo
+     svanisce nel tramonto. Niente scintille, niente
+     particelle, nessun cambio istantaneo di livello o di
+     geometria: solo rotazioni, scivolamenti e dissolvenze.
      Transizione guidata da un'unica timeline JS (Web
      Animations): solo transform e opacity, compositati su GPU. */
   #busta{position:fixed;inset:0;z-index:80;cursor:pointer;overflow:hidden;
@@ -259,7 +267,7 @@
      corpo, lembo e sigillo, poi la busta torna al suo blu
      profondo per qualche secondo. Solo transform e opacity */
   .riflesso-velluto{position:absolute;top:-38%;bottom:-38%;left:0;
-    width:46%;z-index:8;pointer-events:none;opacity:0;
+    width:46%;z-index:9;pointer-events:none;opacity:0;
     will-change:transform,opacity;backface-visibility:hidden;
     background:linear-gradient(90deg,transparent 0%,
       rgba(255,226,170,.03) 22%,rgba(255,232,190,.1) 42%,
@@ -285,24 +293,27 @@
   #busta.in-apertura .busta-palco{overflow:visible}
   /* Ombra morbida del lembo sul corpo, lungo i due bordi diagonali:
      dà profondità senza linee doppie; svanisce mentre il lembo sale */
-  .ombra-lembo{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;
+  .ombra-lembo{position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none;
     will-change:opacity;backface-visibility:hidden}
-  /* Ombra della bocca della busta: una fascia morbida blu
-     notte lungo il bordo superiore del pannello frontale,
-     come l'interno in ombra da cui la lettera sta uscendo.
-     Compare mentre il lembo si ribalta e svanisce quando la
-     lettera è fuori. Niente triangoli piatti né tinte marroni:
-     la fodera vera si vede sul retro del lembo ribaltato */
-  .interno{position:absolute;left:0;right:0;top:0;height:5.5%;
-    z-index:5;opacity:0;pointer-events:none;
-    border-radius:6px 6px 0 0;
-    will-change:opacity;backface-visibility:hidden;
-    background:linear-gradient(180deg,rgba(4,10,24,.74) 0%,
-      rgba(4,10,24,.4) 46%,rgba(4,10,24,0) 100%)}
+  /* Ombra interna della bocca: la zona sotto le diagonali
+     del lembo — il pentagono che il lembo copre da chiuso —
+     in ombra morbida, più profonda verso la punta, come
+     l'interno scuro della busta da cui la lettera sta
+     uscendo. Sta sopra il pannello interno e sotto la
+     lettera: compare mentre il lembo si ribalta e svanisce
+     quando la lettera è fuori. Niente triangoli piatti né
+     tinte marroni: la fodera vera si vede sul retro del
+     lembo ribaltato */
+  .interno{position:absolute;inset:0;z-index:2;opacity:0;
+    pointer-events:none;will-change:opacity;
+    backface-visibility:hidden;
+    clip-path:polygon(0 0,100% 0,100% 36.4%,50% 57.7%,0 36.4%);
+    background:linear-gradient(180deg,rgba(3,8,20,.44) 0%,
+      rgba(3,8,20,.1) 42%,rgba(3,8,20,.64) 96%)}
   /* Fessura luminosa lungo entrambi i bordi diagonali del lembo:
      la prima luce che filtra dall'apertura, accesa su tutta la
      lunghezza dei due lati del triangolo, non dal centro */
-  .fessura{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;
+  .fessura{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;
     will-change:opacity;backface-visibility:hidden;
     clip-path:polygon(0 35.2%,50% 56.3%,100% 35.2%,100% 38%,50% 59.1%,0 38%);
     background:linear-gradient(180deg,
@@ -317,7 +328,7 @@
      pergamena. Testi in cqw della lettera stessa, così restano
      proporzionati anche quando la lettera si espande a tutto
      schermo verso la hero */
-  .lettera{position:absolute;left:10%;top:9%;width:80%;z-index:1;
+  .lettera{position:absolute;left:10%;top:9%;width:80%;z-index:3;
     aspect-ratio:1.42;container-type:inline-size;pointer-events:none;
     will-change:transform;backface-visibility:hidden}
   .lettera-ombra{position:absolute;inset:-7% -5%;opacity:0;
@@ -361,44 +372,63 @@
     pointer-events:none;
     background:linear-gradient(180deg,rgba(10,20,40,.5),
       rgba(10,20,40,.18) 55%,rgba(10,20,40,.34))}
-  /* Tasca della busta: il pannello frontale intero, sopra la
-     lettera. Come in una vera busta, la lettera è occlusa
-     sotto il bordo dritto superiore (la bocca) finché è
-     dentro, e i nomi compaiono solo salendo sopra quel bordo:
-     niente tagli a V sulla carta. Da chiusa il pannello è
-     interamente sotto il lembo nella zona alta, quindi la
-     busta chiusa resta identica a prima */
-  .tasca{position:absolute;inset:0;z-index:2;border-radius:6px;
+  /* Pannello frontale della busta: la stessa immagine del
+     corpo, con le sue pieghe diagonali laterali e la piega
+     bassa, ritagliata sotto le due diagonali del lembo. È
+     presente dal primo fotogramma, sopra la stessa immagine
+     del corpo: da chiusa la busta è identica a prima, pixel
+     per pixel. Quando il lembo vero si solleva, il fronte
+     NON cambia disegno: restano le pieghe vere — triangoli
+     laterali e trapezio basso — e la zona sopra le diagonali
+     resta aperta come bocca, con dietro il pannello interno
+     e la lettera. Come in una vera busta, la lettera è
+     occlusa dal pannello finché è dentro e i nomi compaiono
+     solo salendo nella bocca e sopra il bordo: niente tagli
+     a V sulla carta, mai un rettangolo blu piatto */
+  .tasca{position:absolute;inset:0;z-index:4;
     pointer-events:none;
+    clip-path:polygon(0 36.4%,50% 57.7%,100% 36.4%,
+      100% calc(100% - 6px),calc(100% - 6px) 100%,
+      6px 100%,0 calc(100% - 6px));
     background:url(assets/asset-02-21378d59257a.webp) center/100% 100% no-repeat #07162c}
-  /* Tasca pulita: stesso velluto e stesse pieghe basse del
-     corpo, ma senza il triangolo del lembo disegnato
-     nell'immagine del corpo. Da chiusa è invisibile (la busta
-     resta identica, perché il lembo vero copre la zona alta);
-     appena il lembo vero comincia a sollevarsi, si dissolve
-     sopra la tasca così sul fronte non resta il secondo
-     triangolo disegnato — il pezzo blu «nel mezzo» che sembrava
-     un elemento a parte tra lembo aperto e lettera */
-  .tasca-pulita{position:absolute;inset:0;z-index:2;border-radius:6px;
+  /* Pannello interno della busta: sta dietro la lettera e
+     sotto il pannello frontale. Da chiusa è invisibile; si
+     rivela in dissolvenza mentre il lembo si solleva, coperto
+     dal lembo stesso finché lo copre, e nella zona della
+     bocca si vede come interno scuro della busta, in ombra
+     verso l'alto, dietro la lettera che sale. Le sue pieghe
+     basse restano sempre coperte dal pannello frontale, che
+     porta le pieghe vere del fronte */
+  .tasca-pulita{position:absolute;inset:0;z-index:1;border-radius:6px;
     opacity:0;pointer-events:none;will-change:opacity;
     backface-visibility:hidden;
-    background:url(assets/asset-6c92271b5acf.webp) center/100% 100% no-repeat #07162c}
+    box-shadow:inset 0 30px 38px rgba(2,6,16,.55);
+    background:
+      linear-gradient(180deg,rgba(2,6,16,.68) 0%,
+        rgba(2,6,16,.36) 34%,rgba(2,6,16,.12) 58%,
+        rgba(2,6,16,0) 78%),
+      url(assets/asset-6c92271b5acf.webp) center/100% 100% no-repeat #07162c}
   /* Bagliore caldo appena accennato sotto il sigillo nell'istante
      in cui la ceralacca si spezza: breve, poi sparisce. Non è un
      alone attorno al timbro, è la luce nella fessura che si apre */
-  .bagliore-sigillo{position:absolute;left:50%;top:57.7%;z-index:5;
+  .bagliore-sigillo{position:absolute;left:50%;top:57.7%;z-index:6;
     width:36cqw;height:32cqw;opacity:0;pointer-events:none;
     transform:translate(-50%,-50%);border-radius:50%;
     will-change:opacity;backface-visibility:hidden;
     background:radial-gradient(circle,
       rgba(255,224,164,.85) 0%,rgba(242,184,96,.38) 42%,
       rgba(242,184,96,0) 70%)}
-  /* Resto del sigillo che resta sulla busta quando la ceralacca
-     si spezza lungo i bordi del lembo: stessa immagine, ritagliata
-     sotto la linea a V che attraversa il sigillo. Prima del tocco,
-     con la parte alta sul lembo, ricompone il sigillo intero
-     senza cuciture (i ritagli si sovrappongono appena) */
-  .sigillo-resto{position:absolute;left:50%;top:57.7%;z-index:6;
+  /* Metà bassa del sigillo: resta attaccata al corpo, sotto
+     la punta del lembo, quando la ceralacca si spezza lungo
+     la frattura frastagliata. NON scivola via e NON svanisce:
+     un piccolo scatto nell'istante della rottura, poi resta
+     dov'è, visibile sul pannello frontale per tutta
+     l'apertura, come il resto di ceralacca su una busta vera.
+     Stessa immagine, ritagliata sotto la linea frastagliata
+     che attraversa il sigillo. Prima del tocco, con la parte
+     alta sul lembo, ricompone il sigillo intero senza
+     cuciture (i ritagli si sovrappongono appena) */
+  .sigillo-resto{position:absolute;left:50%;top:57.7%;z-index:7;
     width:24cqw;height:auto;transform:translate(-50%,-50%);
     pointer-events:none;will-change:transform;
     backface-visibility:hidden;
@@ -411,22 +441,23 @@
       sigillo-respira 5.2s ease-in-out 2.2s infinite alternate}
   /* Lembo a due facce, incernierato sul bordo superiore:
      ruotando verso chi guarda mostra la fodera, si ribalta
-     dietro il bordo superiore e RESTA APERTO a circa 182°,
-     come il lembo di una vera busta aperta: attaccato alla
-     cerniera, visibile sopra la busta con la fodera e il filo
-     dorato, parte della busta e non un pezzo separato.
-     Appena supera i 90° la timeline lo porta dietro tasca e
-     lettera: la parte dentro il fronte viene occlusa dal
-     pannello, quella sopra il bordo resta in vista, e la
+     sopra/dietro il bordo superiore con una lieve oltrecorsa
+     e si assesta APERTO a 180°, come il lembo di una vera
+     busta aperta: attaccato alla cerniera, visibile sopra la
+     busta con la fodera e il filo dorato sottile, parte della
+     busta e non un pezzo separato. La metà alta del sigillo
+     sta sulla sua faccia esterna, alla punta, e lo segue.
+     Appena supera i 90° la timeline lo porta dietro pannelli
+     e lettera: quella sopra il bordo resta in vista, e la
      lettera salendo gli passa davanti coprendone il centro —
-     ordine fisico dei livelli: lembo aperto dietro, interno
-     e tasca, lettera davanti all'interno ma dietro il fronte
-     inferiore della tasca finché non è uscita.
+     ordine fisico dei livelli: lembo aperto dietro, pannello
+     interno, lettera davanti all'interno ma dietro il
+     pannello frontale finché non è uscita.
      Il contenitore è alto quanto il lembo
      (58,2% della busta, punta al 57,7%); le percentuali dei
      ritagli sono riferite a questa scatola */
   .lembo{position:absolute;left:0;top:0;width:100%;height:58.2%;
-    z-index:7;transform-origin:50% 0;transform-style:preserve-3d;
+    z-index:8;transform-origin:50% 0;transform-style:preserve-3d;
     will-change:transform;
     --lembo-clip:polygon(0 0,100% 0,100% 62.2%,97.9% 64.1%,
       93.6% 68.2%,89.4% 71.3%,85.1% 74.2%,80.8% 77.5%,76.6% 80.6%,
@@ -470,10 +501,10 @@
     transform:rotateX(180deg) translateZ(1px);
     -webkit-backface-visibility:hidden;backface-visibility:hidden;
     clip-path:var(--lembo-retro-clip);
-    background:linear-gradient(180deg,#d8b878 0%,#a37f3e 55%,#7d5f2c 100%)}
+    background:linear-gradient(180deg,#c9a45c 0%,#a37f3e 55%,#7d5f2c 100%)}
   .lembo-retro::before{content:"";position:absolute;inset:0;
     clip-path:var(--lembo-retro-clip);
-    transform:scale(.962,.938);transform-origin:50% 100%;
+    transform:scale(.976,.962);transform-origin:50% 100%;
     background:
       linear-gradient(115deg,transparent 30%,
         rgba(255,226,170,.1) 48%,transparent 66%),
@@ -2018,25 +2049,34 @@
   }
 
   /* Apertura realistica in due tempi, circa 6 secondi in tutto,
-     come una vera busta che si apre. Primo tempo, un'unica
-     timeline con lo stesso istante di partenza: la ceralacca si
-     spezza lungo i bordi del lembo con un bagliore caldo appena
-     accennato nella fessura, il lembo unico si solleva in 3D
-     sulla cerniera superiore mostrando la fodera, si ribalta
-     dietro il bordo e resta aperto e visibile sopra la busta,
-     attaccato alla cerniera; il resto del sigillo scivola via,
-     il fronte diventa subito una tasca pulita senza il secondo
-     triangolo disegnato nel corpo (niente pezzo blu separato
-     nel mezzo), e solo allora dalla bocca superiore sale la
-     lettera pergamena con i nomi, davanti al lembo aperto —
-     ne copre il centro mentre esce — e occlusa dal pannello
-     frontale finché è dentro, con una lieve inclinazione da
-     cartoncino sfilato a mano che si raddrizza. Secondo tempo:
-     la lettera passa sul palco a tutto schermo senza salti,
-     viene verso chi guarda espandendosi e si dissolve nella
-     hero, mentre la busta scende e svanisce, la pergamena di
-     fondo si dissolve nel tramonto e la coppia comincia a
-     danzare. Solo transform e opacity, compositati su GPU. */
+     come una vera busta che si apre a mano. Primo tempo,
+     un'unica timeline con lo stesso istante di partenza: PRIMA
+     la ceralacca si incrina e si spezza in due metà lungo la
+     frattura frastagliata, con un bagliore caldo appena
+     accennato nella fessura — le due metà NON spariscono: la
+     metà alta resta attaccata alla punta del lembo e lo segue,
+     la metà bassa resta attaccata al corpo sotto la punta e
+     resta visibile sul fronte per tutta l'apertura. Poi il
+     lembo unico si solleva in 3D sulla cerniera superiore con
+     stacco lento, mostra la fodera blu notte col filo dorato
+     sottile, si ribalta sopra/dietro il bordo e si assesta
+     aperto a 180°, sempre attaccato alla cerniera, un solo
+     pezzo continuo con la busta. Il fronte non cambia mai
+     disegno: il pannello frontale con le pieghe vere (stessa
+     immagine del corpo ritagliata sotto le diagonali) resta
+     dov'è dal primo fotogramma; dietro, il pannello interno
+     scuro si rivela nella bocca. Solo a lembo aperto sale la
+     lettera pergamena, più stretta della busta: davanti al
+     pannello interno, dietro il pannello frontale finché è
+     dentro, poi intera sopra la busta, con una lieve
+     inclinazione da cartoncino sfilato a mano che si
+     raddrizza e la sua ombra morbida sul corpo. Secondo
+     tempo: la lettera passa sul palco a tutto schermo senza
+     salti, viene verso chi guarda espandendosi e si dissolve
+     nella hero, mentre la busta scende e svanisce, la
+     pergamena di fondo si dissolve nel tramonto e la coppia
+     comincia a danzare. Solo transform e opacity, compositati
+     su GPU, nessun cambio istantaneo di livello o geometria. */
   function avviaTransizione() {
     if (paginaRivelata || transizioneInCorso) return;
     transizioneInCorso = true;
@@ -2066,15 +2106,19 @@
          offset: 0 },
        { opacity: 1, transform: 'translateY(0px) scale(1)', offset: 0.14 },
        { opacity: 1, transform: 'translateY(0px) scale(1.028)', offset: 1 }],
-      { duration: 3450, easing: 'cubic-bezier(.4,.05,.25,1)' });
-    /* 1) La ceralacca si spezza: le due metà si sollevano appena
-       verso chi guarda, come staccate dalla punta del lembo, con
-       un bagliore caldo breve nella fessura e la prima luce lungo
-       i bordi diagonali. La metà alta resta sul lembo (a lembo
-       ribaltato è sul lato della fodera e non si vede); il resto,
-       appena ruotato, scivola giù sul fronte e svanisce mentre
-       il lembo si apre: nessun sigillo dimezzato resta in vista
-       quando la lettera esce */
+      { duration: 3620, easing: 'cubic-bezier(.4,.05,.25,1)' });
+    /* 1) PRIMA la ceralacca si spezza: le due metà hanno un
+       piccolo scatto in direzioni opposte lungo la frattura
+       frastagliata, con un bagliore caldo breve nella fessura
+       e la prima luce lungo i bordi diagonali, poi si
+       assestano. Nessuna delle due svanisce: la metà alta
+       resta attaccata alla punta del lembo e lo segue mentre
+       si solleva (si allontana dall'altra metà ruotando con
+       il lembo, visibile per tutta la salita finché il lembo
+       non si ribalta); la metà bassa resta attaccata al corpo
+       sotto la punta, torna esattamente al suo posto e resta
+       visibile sul pannello frontale per tutta l'apertura,
+       fino alla dissolvenza finale della busta intera */
     var opacitaSigillo = getComputedStyle(sigillo).opacity;
     anima(sigillo,
       [{ opacity: opacitaSigillo,
@@ -2087,17 +2131,15 @@
       { delay: 100, duration: 850, easing: 'cubic-bezier(.4,.05,.25,1)' });
     anima(sigilloResto,
       [{ opacity: opacitaSigillo,
-         transform: 'translate(-50%,-50%) scale(1)', offset: 0 },
+         transform: 'translate(-50%,-50%) scale(1) rotate(0deg)',
+         offset: 0 },
        { opacity: 1,
-         transform: 'translate(-50%,-51%) scale(1.035) rotate(1deg)',
-         offset: 0.3 },
+         transform: 'translate(-50%,-48.4%) scale(1.03) rotate(1.1deg)',
+         offset: 0.35 },
        { opacity: 1,
-         transform: 'translate(-50%,-47.2%) scale(1) rotate(2.1deg)',
-         offset: 0.48 },
-       { opacity: 0,
-         transform: 'translate(-50%,-24%) scale(0.96) rotate(7deg)',
+         transform: 'translate(-50%,-50%) scale(1) rotate(0deg)',
          offset: 1 }],
-      { delay: 100, duration: 1750, easing: 'cubic-bezier(.4,.05,.25,1)' });
+      { delay: 100, duration: 800, easing: 'cubic-bezier(.4,.05,.25,1)' });
     anima(baglioreSigillo,
       [{ opacity: 0, offset: 0 },
        { opacity: 0.38, offset: 0.38 },
@@ -2129,71 +2171,82 @@
       [{ opacity: getComputedStyle(alone).opacity }, { opacity: 0 }],
       { delay: 260, duration: 1250, easing: 'ease-in-out' });
     /* 2) Il lembo unico si solleva in 3D incernierato in alto,
-       come in una vera busta: stacco lento dalla ceralacca, si
-       ribalta verso chi guarda mostrando la fodera blu notte
-       col filo dorato, supera il bordo superiore con un lieve
-       oltrecorsa (187°) e si assesta aperto a 182°, appoggiato
-       dietro la busta e SEMPRE attaccato alla cerniera: resta
-       visibile sopra il bordo superiore, parte della busta.
-       La faccia esterna perde luce verso la punta finché è
-       visibile, l'ombra sul corpo svanisce, il fronte si
-       dissolve subito nella tasca pulita — così il triangolo
-       del lembo disegnato nel corpo sparisce mentre il lembo
-       vero si solleva e nel mezzo non resta nessun secondo
-       pezzo blu — e compare l'ombra della bocca superiore,
-       che resta finché la lettera è fuori */
+       come in una vera busta: stacco lento dalla ceralacca
+       appena spezzata, rotazione continua con prospettiva
+       coerente verso chi guarda mostrando la fodera blu notte
+       col filo dorato sottile, lieve oltrecorsa oltre i 180°
+       e assestamento aperto a 180°, ribaltato sopra/dietro il
+       bordo superiore e SEMPRE attaccato alla cerniera: un
+       solo pezzo continuo con la busta, visibile sopra il
+       bordo con la fodera. La metà alta del sigillo, attaccata
+       alla sua punta, lo segue e si allontana dalla metà bassa
+       rimasta sul corpo. La faccia esterna perde luce verso
+       la punta finché è visibile, l'ombra del lembo sul corpo
+       svanisce, il pannello interno scuro si rivela in
+       dissolvenza nella bocca sotto il lembo che si solleva
+       (il fronte non cambia disegno: è lo stesso pannello con
+       le pieghe vere, presente dal primo fotogramma), e
+       compare l'ombra interna della bocca, che resta finché
+       la lettera è fuori */
     anima(lembo,
       [{ transform: 'rotateX(0deg)', offset: 0,
          easing: 'cubic-bezier(.45,.05,.35,1)' },
-       { transform: 'rotateX(30deg)', offset: 0.18 },
-       { transform: 'rotateX(88deg)', offset: 0.38 },
-       { transform: 'rotateX(140deg)', offset: 0.58 },
-       { transform: 'rotateX(172deg)', offset: 0.8 },
-       { transform: 'rotateX(187deg)', offset: 0.93,
+       { transform: 'rotateX(14deg)', offset: 0.16 },
+       { transform: 'rotateX(46deg)', offset: 0.36 },
+       { transform: 'rotateX(90deg)', offset: 0.55 },
+       { transform: 'rotateX(138deg)', offset: 0.74 },
+       { transform: 'rotateX(170deg)', offset: 0.88 },
+       { transform: 'rotateX(186deg)', offset: 0.96,
          easing: 'ease-out' },
-       { transform: 'rotateX(182deg)', offset: 1 }],
-      { delay: 420, duration: 1650, easing: 'linear' });
+       { transform: 'rotateX(180deg)', offset: 1 }],
+      { delay: 480, duration: 1750, easing: 'linear' });
     /* Appena il lembo supera i 90° (di taglio sulla cerniera,
-       senza sovrapporsi al fronte) passa dietro tasca e
-       lettera: da lì la parte dentro il fronte è occlusa dal
-       pannello, ma la parte sopra il bordo superiore resta in
-       vista, attaccata alla cerniera, e la lettera salendo gli
-       passa DAVANTI coprendone il centro. Lo scambio è
-       invisibile perché in quel momento il lembo è di taglio
-       e non si sovrappone né alla tasca né alla lettera */
-    setTimeout(function () { lembo.style.zIndex = '0'; }, 1080);
+       senza sovrapporsi al fronte) passa dietro pannelli e
+       lettera: da lì la sua parte è sopra il bordo superiore,
+       in vista e attaccata alla cerniera, e la lettera salendo
+       gli passa DAVANTI coprendone il centro, come il
+       cartoncino estratto davanti al lembo ripiegato. Lo
+       scambio è invisibile perché in quel momento il lembo è
+       di taglio e non si sovrappone né ai pannelli né alla
+       lettera */
+    setTimeout(function () { lembo.style.zIndex = '0'; }, 1460);
     anima(lemboLuce,
       [{ opacity: 0 }, { opacity: 0.9 }],
-      { delay: 420, duration: 1000, easing: 'ease-out' });
+      { delay: 480, duration: 1000, easing: 'ease-out' });
     anima(ombraLembo,
       [{ opacity: 1 }, { opacity: 0 }],
-      { delay: 600, duration: 750, easing: 'ease-out' });
-    /* Il triangolo del lembo disegnato nel corpo si dissolve
-       nella tasca pulita fin dall'inizio del sollevamento,
-       sotto il lembo vero che lo copre: quando il lembo si è
-       ribaltato, sul fronte non resta nessun secondo lembo
-       chiuso nel mezzo, solo la tasca pulita */
+      { delay: 650, duration: 750, easing: 'ease-out' });
+    /* Il pannello interno si rivela in dissolvenza mentre il
+       lembo si solleva, sotto il lembo vero che copre la bocca
+       finché non è ribaltato: quando il lembo è aperto, nella
+       bocca si vede l'interno scuro della busta, e sul fronte
+       resta solo il pannello con le pieghe vere */
     anima(tascaPulita,
       [{ opacity: 0 }, { opacity: 1 }],
-      { delay: 460, duration: 750, easing: 'ease-in-out' });
+      { delay: 540, duration: 950, easing: 'ease-in-out' });
+    /* L'ombra della bocca resta finché la lettera è fuori:
+       è la profondità dell'interno, e sparisce solo con la
+       dissolvenza della busta intera nel secondo tempo */
     anima(interno,
       [{ opacity: 0, offset: 0 },
-       { opacity: 0, offset: 0.32 },
-       { opacity: 0.85, offset: 0.43 },
-       { opacity: 0.85, offset: 0.86 },
-       { opacity: 0, offset: 1 }],
-      { duration: 3450, easing: 'ease-in-out' });
-    /* 3) La lettera sale dalla bocca superiore, a lembo già
-       aperto e assestato dietro la cerniera e sigillo già
-       svanito: stacco lento per attrito, scivolamento morbido,
-       assestamento intera sopra la busta col bordo basso appena
-       infilato nella bocca. Sale DAVANTI al lembo aperto e ne
-       copre il centro mentre emerge: ai lati e alla base il
-       lembo resta visibile, attaccato alla busta, e sul fronte
-       c'è solo la tasca pulita — nessun pezzo blu separato nel
-       mezzo, dietro o davanti alla lettera. Si inclina appena
-       da un lato e si raddrizza, il velo d'ombra si dissolve e
-       la sua ombra morbida compare sulla pergamena */
+       { opacity: 0, offset: 0.34 },
+       { opacity: 0.95, offset: 0.45 },
+       { opacity: 0.95, offset: 1 }],
+      { duration: 3620, easing: 'ease-in-out' });
+    /* 3) La lettera sale dalla bocca, a lembo già aperto e
+       assestato dietro la cerniera e con la metà bassa del
+       sigillo ben visibile sul fronte sotto la punta: stacco
+       lento per attrito, scivolamento morbido e continuo,
+       assestamento intera sopra la busta col bordo basso
+       appena infilato nella bocca. Sale davanti al pannello
+       interno e al lembo aperto — ne copre il centro mentre
+       emerge, ai lati i margini dell'interno restano visibili
+       — e dietro il pannello frontale finché è dentro: sul
+       fronte restano le pieghe vere e la metà del sigillo,
+       nessun pezzo blu separato nel mezzo o ai lati. Si
+       inclina appena da un lato e si raddrizza, il velo
+       d'ombra si dissolve e la sua ombra morbida compare sul
+       corpo e sulla pergamena */
     var salitaLettera = anima(lettera,
       [{ transform: 'translateY(0px) rotate(0deg) scale(1)', offset: 0 },
        { transform: 'translateY(' + (-salita * 0.38) + 'px) ' +
@@ -2202,13 +2255,13 @@
            'rotate(0.35deg) scale(1.015)', offset: 0.72 },
        { transform: 'translateY(' + (-salita) + 'px) ' +
            'rotate(0deg) scale(1)', offset: 1 }],
-      { delay: 1950, duration: 1500, easing: 'cubic-bezier(.42,.04,.3,1)' });
+      { delay: 2120, duration: 1500, easing: 'cubic-bezier(.42,.04,.3,1)' });
     anima(letteraLuce,
       [{ opacity: 0.55 }, { opacity: 0 }],
-      { delay: 1950, duration: 1100, easing: 'ease-out' });
+      { delay: 2120, duration: 1100, easing: 'ease-out' });
     anima(letteraOmbra,
       [{ opacity: 0 }, { opacity: 1 }],
-      { delay: 2210, duration: 900, easing: 'ease-out' });
+      { delay: 2400, duration: 900, easing: 'ease-out' });
     /* Rete di sicurezza: in nessun caso la pagina resta chiusa */
     setTimeout(fineTransizione, 8000);
     salitaLettera.finished.then(function () {
