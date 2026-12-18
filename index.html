@@ -2063,10 +2063,26 @@
     v.style.width = largV + 'px';
     v.style.left = (rp.left - 0.042 * largV) + 'px';
     v.style.top = (rp.top - 0.278 * largV * (800 / 720)) + 'px';
+    /* Ingresso morbido, niente scatto: velo e video entrano
+       in dissolvenza incrociata con la busta della pagina,
+       che svanisce sotto di loro mentre compaiono */
+    v.style.opacity = '0';
     v.style.display = 'block';
     var al = document.getElementById('velo-video');
-    if (al) al.style.display = 'block';
-    bustaPalco.style.visibility = 'hidden';
+    if (al) {
+      al.style.display = 'block';
+      sfuma(al, [{ opacity: 0 }, { opacity: 1 }],
+        { duration: 500, easing: 'ease-in-out' });
+    }
+    sfuma(v, [{ opacity: 0 }, { opacity: 1 }],
+      { duration: 500, easing: 'ease-in-out' });
+    sfuma(bustaPalco, [{ opacity: 1 }, { opacity: 0 }],
+      { duration: 420, easing: 'ease-in-out' });
+    setTimeout(function () {
+      bustaPalco.style.visibility = 'hidden';
+      bustaPalco.style.opacity = '';
+      v.style.opacity = '';
+    }, 540);
     var finito = false;
     function chiudi() {
       if (finito) return;
