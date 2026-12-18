@@ -1837,10 +1837,8 @@
           </div>
           <div class="rsvp-fatto" id="rsvp-errore" role="alert">
             <span class="titolo-fatto">L'invio non è riuscito</span>
-            Nessun problema: puoi confermare dal modulo completo.
-            <a class="link-modulo" href="https://docs.google.com/forms/d/e/1FAIpQLSfQJgEAaukFTc7ZBVsTuKRC5fJJLLbzCoIk4DmfTwZ4sLuZeQ/viewform" target="_blank" rel="noopener">Apri il modulo di conferma</a>
+            Nessun problema: controlla la connessione e riprova tra un momento.
           </div>
-          <a class="link-modulo" href="https://docs.google.com/forms/d/e/1FAIpQLSfQJgEAaukFTc7ZBVsTuKRC5fJJLLbzCoIk4DmfTwZ4sLuZeQ/viewform" target="_blank" rel="noopener">Preferisci il modulo completo? Aprilo qui</a>
           <p class="scadenza-rsvp">Ti chiediamo di rispondere entro il 14 maggio 2027.</p>
         </form>
     </section>
@@ -2383,7 +2381,9 @@
      Google collegato (raccolta unica delle conferme). Invio con
      fetch no-cors verso formResponse: a invio riuscito compare
      il ringraziamento sul sito; se la rete blocca l'invio,
-     compare il link al modulo completo */
+     compare un avviso che invita a riprovare. Nessun link
+     esterno: il modulo e' solo quello del sito, la raccolta
+     nel Modulo Google resta invisibile agli invitati */
   var modulo = document.getElementById('modulo-rsvp');
   if (modulo) {
     var fatto = document.getElementById('rsvp-fatto');
