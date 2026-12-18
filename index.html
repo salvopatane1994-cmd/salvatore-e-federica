@@ -20,7 +20,7 @@
 <link rel="preload" as="image" href="assets/asset-08-ed2e8fc2c6a7.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/asset-09-72b6f8c6a18f.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/asset-10-c44cf633d539.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="assets/asset-bc4f6ab71631.webp" fetchpriority="high" media="(min-width:900px) and (min-aspect-ratio:1/1)">
+<link rel="preload" as="image" href="assets/asset-fc97b511fd82.webp" fetchpriority="high" media="(min-width:900px) and (min-aspect-ratio:1/1)">
 <style>
   /* Calligrafia dei nomi sulla busta (Beau Rivage), incorporata nel
      sito: formale copperplate come lo screenshot di riferimento
@@ -692,6 +692,10 @@
   /* Versione panoramica della hero, solo per schermi larghi:
      sul telefono resta nascosta e vale l'illustrazione verticale */
   .hero-larga{display:none}
+  /* Nomi e data come testo di pagina: solo su PC, dove la hero
+     panoramica ha la fascia pergamena libera in alto; sul
+     telefono restano quelli dipinti nell'illustrazione */
+  .hero-nomi-pc{display:none}
   .danza{position:absolute;left:0;top:49.11%;width:100%;height:40.18%;
     pointer-events:none}
   .danza video{position:absolute;inset:0;width:100%;height:100%;
@@ -1187,8 +1191,13 @@
   .modulo input:focus,.modulo textarea:focus{border-color:var(--oro);
     box-shadow:0 0 0 3px rgba(212,175,105,.3)}
   .modulo textarea{min-height:84px;resize:vertical}
-  .scelte{display:flex;gap:12px}
-  .scelte label{flex:1;margin:0;letter-spacing:.06em;text-transform:none;
+  .scelte{display:flex;align-items:stretch;gap:12px}
+  /* Specificità piena: senza, la regola «primo label del
+     modulo» azzerava il margine solo alla prima opzione e le
+     due scelte risultavano di altezze diverse */
+  .modulo .scelte label{flex:1 1 0;display:flex;align-items:center;
+    justify-content:center;min-height:52px;line-height:1.25;
+    margin:0;letter-spacing:.06em;text-transform:none;
     font-family:var(--serif);font-size:18.5px;color:var(--inchiostro);
     text-align:center;padding:11px 8px;border:1px solid rgba(184,134,59,.5);
     border-radius:999px;cursor:pointer;background:rgba(255,255,255,.5);
@@ -1237,39 +1246,77 @@
   /* ===== Schermi larghi (PC): hero a tutto schermo e layout
      proporzionato allo schermo grande. Sul telefono non cambia
      nulla: tutto questo vale solo da 900px in su, in orizzontale.
-     La hero usa la versione panoramica dell'illustrazione, che
-     riempie l'intero schermo da bordo a bordo senza fasce
-     sfocate ai lati e senza tagliare nomi, data e sposi.
-     Il ballo resta: la striscia video è riposizionata e
-     ridimensionata sulla coppia della versione panoramica
-     (--hero-u è l'1% dell'altezza dell'immagine panoramica
-     così come viene mostrata, quindi l'allineamento regge a
-     ogni proporzione di finestra) e i suoi bordi sfumano nella
-     scena con una maschera ellittica morbida. */
+     La hero è la stessa illustrazione del telefono allargata
+     a panoramica (hero-pc-v2): stessa coppia, stessa posa,
+     ulivo, carretto, drappo, rose e terrazza, con i lati
+     completati in continuità — una sola Etna, un solo borgo,
+     nessun paesaggio duplicato a destra. Gli sposi sono
+     protagonisti, alti circa metà dello schermo, centrati e
+     interi dalla testa ai piedi con lo strascico; nomi e
+     data sono testo di pagina sulla fascia pergamena libera
+     in alto, così restano nitidi. Riempie l'intero schermo
+     da bordo a bordo, senza fasce e senza stiratura; il punto
+     focale è appena sotto il centro, così su finestre più
+     larghe dei 16:9 il taglio verticale risparmia piedi e
+     strascico.
+     Su PC niente striscia video del ballo: quel livello,
+     ritagliato dalla hero verticale e sfumato con una
+     maschera sopra la panoramica, creava il fantasma
+     semitrasparente (ruota del carretto, gamba, strascico
+     traslucido) perché i due sfondi non coincidono. Tolto il
+     livello, la coppia desktop è nitida e opaca in un'unica
+     illustrazione; resta un lentissimo zoom di respiro
+     sull'intera scena. Sul telefono il ballo resta com'era. */
   @media (min-width:900px) and (min-aspect-ratio:1/1){
-    .hero{--hero-u:max(1svh,.5625vw)}
     .hero-sfondo,.hero::before,.hero::after{display:none}
     .hero .palco{width:100%;height:100%;aspect-ratio:auto}
     .palco>img:not(.hero-larga),.poster-coppia{display:none}
     .hero-larga{display:block;position:absolute;inset:0;
-      width:100%;height:100%;object-fit:cover}
-    /* Riquadro del ballo ritagliato stretto intorno alla coppia:
-       dentro restano solo colline, balaustra e pavimento, che
-       coincidono con la scena panoramica; carretto, ulivo e
-       testa di Moro del video restano fuori dal ritaglio, così
-       non si duplicano, e i bordi sfumano nella scena */
-    .danza{left:calc(50% - 18.4*var(--hero-u));
-      top:calc(50svh + 5*var(--hero-u));
-      width:calc(31*var(--hero-u));
-      height:calc(35*var(--hero-u));
-      overflow:hidden;
-      -webkit-mask-image:radial-gradient(ellipse 64% 72% at 45% 57%,
-        #000 42%,transparent 90%);
-      mask-image:radial-gradient(ellipse 64% 72% at 45% 57%,
-        #000 42%,transparent 90%)}
-    .danza video{left:-35.2%;top:-8.6%;width:172.6%;height:109.1%}
-    .scorri-testo{font-size:13.5px}
-    .scorri-freccia{width:48px;height:48px}
+      width:100%;height:100%;object-fit:cover;
+      object-position:50% 70%;transform-origin:50% 60%;
+      animation:hero-pc-respiro 28s ease-in-out infinite alternate}
+    @keyframes hero-pc-respiro{
+      from{transform:scale(1)}
+      to{transform:scale(1.032) translateY(-.5%)}}
+    .danza{display:none}
+    /* Nomi e data su PC: testo di pagina nitido sulla fascia
+       pergamena libera dell'illustrazione allargata, stessa
+       calligrafia dei nomi sulla busta */
+    .hero-nomi-pc{display:block;position:absolute;left:50%;
+      top:15.5%;transform:translateX(-50%);z-index:2;
+      width:max-content;max-width:92%;text-align:center;
+      pointer-events:none}
+    .hero-nomi-testo{display:block;white-space:nowrap;
+      font-family:var(--script);line-height:1.15;color:#16264a;
+      font-size:clamp(56px,5.4vw,104px);
+      transform:skewX(5deg)}
+    .hero-nomi-testo .e{display:inline-block;transform:skewX(-5deg);
+      font-family:var(--serif);font-style:italic;font-weight:500;
+      font-size:.5em;padding:0 .14em;vertical-align:.08em}
+    .hero-data-testo{display:block;margin-top:4px;
+      font-family:var(--sans);font-weight:500;color:#22355c;
+      font-size:clamp(15px,1.35vw,22px);letter-spacing:.42em;
+      padding-left:.42em;white-space:nowrap}
+    .hero-data-testo::before{content:"";display:block;
+      width:min(300px,40vw);height:1px;margin:10px auto 14px;
+      background:linear-gradient(90deg,transparent,
+        rgba(150,105,45,.85),transparent)}
+    /* «Scorri» su PC: pillola blu notte con filo dorato, in
+       basso al centro sotto i piedi degli sposi, scritta e
+       freccia affiancate: leggibile sul pavimento chiaro e
+       mai sopra la coppia */
+    .menu-hero .v-giu{top:auto;bottom:14px;flex-direction:row;
+      gap:12px;padding:8px 16px 8px 22px;border-radius:999px;
+      background:rgba(10,20,40,.84);
+      border:1px solid rgba(212,175,105,.85);
+      box-shadow:0 12px 28px rgba(4,10,26,.4),
+        inset 0 1px 0 rgba(255,248,234,.18)}
+    .scorri-testo{font-size:14px;color:#fff8ea;text-shadow:none}
+    .scorri-freccia{width:34px;height:34px;
+      background:rgba(255,248,234,.14);
+      border-color:rgba(212,175,105,.9);
+      box-shadow:none}
+    .scorri-freccia::after{border-color:#ecd3ac}
 
     /* Barra di navigazione: più aria e caratteri più grandi */
     .barra{gap:44px;padding:18px 24px 16px}
@@ -1350,7 +1397,7 @@
     .modulo label{font-size:13px;margin-top:28px}
     .modulo input[type="text"],.modulo input[type="number"],
     .modulo textarea{font-size:20.5px;padding:14px 17px}
-    .scelte label{font-size:20px;padding:13px 10px}
+    .modulo .scelte label{font-size:20px;padding:13px 10px}
     .pulsante{font-size:21.5px;padding:16px 24px;margin-top:34px}
     #rsvp .segnaposto{max-width:640px}
 
@@ -1388,6 +1435,7 @@
     .busta-nomi,.busta-data,
     .lembo .sigillo,.sigillo-resto,.luccichio-sigillo{animation:none}
     .danza{display:none}
+    .hero-larga{animation:none}
     html.aperto .v-giu,html.aperto .scorri-freccia,
     html.aperto .scorri-testo{animation:none}
     html.aperto .scorri-freccia::before{display:none}
@@ -1494,8 +1542,12 @@
            alt="Salvatore e Federica, 14 giugno 2027: coppia che balla un lento al tramonto su una terrazza siciliana con ulivo, lei in abito da sposa aderente, carretto con arance, testa di Moro, lanterne, vasi in maiolica, paese ed Etna sullo sfondo.">
       <img class="poster-coppia" id="poster-coppia" src="assets/asset-10-c44cf633d539.jpg"
            fetchpriority="high" alt="" aria-hidden="true">
-      <img class="hero-larga" src="assets/asset-bc4f6ab71631.webp"
+      <img class="hero-larga" src="assets/asset-fc97b511fd82.webp"
            fetchpriority="high" alt="" aria-hidden="true">
+      <div class="hero-nomi-pc" aria-hidden="true">
+        <span class="hero-nomi-testo">Salvatore <span class="e">&amp;</span> Federica</span>
+        <span class="hero-data-testo">14 GIUGNO 2027</span>
+      </div>
       <div class="danza" id="danza" aria-hidden="true">
         <video src="assets/asset-13-3f9915d94ba5.mp4" muted playsinline loop
                preload="auto" disablepictureinpicture></video>
@@ -1860,6 +1912,10 @@
   if (danzaVideo) danzaVideo.addEventListener('playing', danzaPartita);
   var avvioDanzaInCorso = false;
   function avviaDanza() {
+    /* Su PC la hero è l'illustrazione panoramica pulita, senza
+       striscia video: non far partire un video nascosto */
+    if (window.matchMedia('(min-width:900px) and ' +
+        '(min-aspect-ratio:1/1)').matches) return;
     if (riduciMovimento || danzaAttiva || avvioDanzaInCorso ||
         !danzaVideo) return;
     avvioDanzaInCorso = true;
