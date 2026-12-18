@@ -128,14 +128,14 @@
      al tocco, su fondo pergamena dello stesso tono del video,
      senza stirarlo ne' tagliarlo; a fine video si dissolve
      nella hero tramite fineTransizione */
-  #video-apertura{position:absolute;inset:0;z-index:60;display:none;
-    width:100%;height:100%;object-fit:contain;background:#ece0c4;
-    opacity:1;transition:opacity .6s ease}
-  /* Telefono in verticale: il video 9:16 riempie tutto lo
-     schermo dal primo fotogramma, come la pagina stessa */
-  @media (orientation:portrait){
-    #video-apertura{object-fit:cover}
-  }
+  /* Il video dell'apertura sta sopra la busta, al suo posto:
+     lo sfondo della pagina (cornice, titolo, nomi, data)
+     resta sempre visibile e uguale, il video segue la
+     sequenza approvata e a fine corsa si dissolve nella hero */
+  #video-apertura{position:absolute;left:50%;top:47%;z-index:60;
+    display:none;width:min(97vw,600px);aspect-ratio:720/800;
+    transform:translate(-50%,-50%);object-fit:cover;
+    background:#ece0c4;opacity:1;transition:opacity .6s ease}
   #busta:focus-visible{outline:2px solid rgba(150,105,45,.85);
     outline-offset:-10px}
   /* Cornice siciliana alleggerita: doppia linea oro sottile tutto
