@@ -124,6 +124,13 @@
     will-change:opacity,transform;backface-visibility:hidden;
     touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   #busta.in-apertura{pointer-events:none;cursor:default}
+  /* Apertura come video realistico: copre la scena della busta
+     al tocco, su fondo pergamena dello stesso tono del video,
+     senza stirarlo ne' tagliarlo; a fine video si dissolve
+     nella hero tramite fineTransizione */
+  #video-apertura{position:absolute;inset:0;z-index:60;display:none;
+    width:100%;height:100%;object-fit:contain;background:#ece0c4;
+    opacity:1;transition:opacity .6s ease}
   #busta:focus-visible{outline:2px solid rgba(150,105,45,.85);
     outline-offset:-10px}
   /* Cornice siciliana alleggerita: doppia linea oro sottile tutto
@@ -1683,6 +1690,7 @@
 <body>
 
 <div id="busta" role="button" tabindex="0" aria-label="Tocca per aprire l'invito di Salvatore e Federica">
+  <video id="video-apertura" src="assets/apertura-busta-web.mp4" poster="assets/poster-busta.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
   <div class="cornice" aria-hidden="true">
     <img class="angolo-illustrato aa-as" src="assets/asset-06-e4e1c2c87aa6.webp" alt="" fetchpriority="high">
     <img class="angolo-illustrato aa-ad" src="assets/asset-07-f3340617e847.webp" alt="" fetchpriority="high">
@@ -2241,7 +2249,39 @@
      pergamena di fondo si dissolve nel tramonto e la coppia
      comincia a danzare. Solo transform e opacity, compositati
      su GPU, nessun cambio istantaneo di livello o geometria. */
+  /* Al tocco parte il video realistico dell'apertura: se la
+     riproduzione non e' possibile si ripiega sull'animazione
+     classica a strati, cosi' la pagina si apre comunque */
   function avviaTransizione() {
+    if (paginaRivelata || transizioneInCorso) return;
+    var v = document.getElementById('video-apertura');
+    if (!v || riduciMovimento) { avviaTransizioneClassica(); return; }
+    transizioneInCorso = true;
+    busta.classList.add('in-apertura');
+    v.style.display = 'block';
+    var finito = false;
+    function chiudi() {
+      if (finito) return;
+      finito = true;
+      v.style.opacity = '0';
+      setTimeout(fineTransizione, 650);
+    }
+    v.addEventListener('ended', chiudi);
+    setTimeout(chiudi, 9000);
+    var promessa = v.play();
+    if (promessa && promessa.catch) {
+      promessa.catch(function () {
+        if (finito) return;
+        finito = true;
+        v.style.display = 'none';
+        transizioneInCorso = false;
+        busta.classList.remove('in-apertura');
+        avviaTransizioneClassica();
+      });
+    }
+  }
+
+  function avviaTransizioneClassica() {
     if (paginaRivelata || transizioneInCorso) return;
     transizioneInCorso = true;
     busta.classList.add('in-apertura');
