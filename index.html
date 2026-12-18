@@ -1230,6 +1230,17 @@
   .copiato{display:none;text-align:center;margin-top:12px;
     font-family:var(--serif);font-style:italic;font-size:17px;color:var(--oro-scuro)}
   .copiato.visibile{display:block}
+  .rsvp-fatto{display:none;margin-top:24px;text-align:center;
+    font-family:var(--serif);font-size:19px;color:var(--inchiostro);
+    background:rgba(255,255,255,.65);border:1px solid rgba(184,134,59,.5);
+    border-radius:8px;padding:18px}
+  .rsvp-fatto.visibile{display:block}
+  .rsvp-fatto .titolo-fatto{display:block;font-size:22px;margin-bottom:6px}
+  .link-modulo{display:block;margin-top:14px;text-align:center;
+    font-family:var(--serif);font-style:italic;font-size:16.5px;
+    color:var(--oro-scuro);text-decoration:underline}
+  .scadenza-rsvp{margin-top:18px;text-align:center;font-family:var(--serif);
+    font-style:italic;font-size:17.5px;color:var(--inchiostro)}
 
   /* Chiusura */
   .chiusura{background:linear-gradient(180deg,#0a1a38,#07142b);
@@ -1793,36 +1804,45 @@
         <p class="occhiello rivela">RSVP</p>
         <h2 class="titolo-sezione rivela">Conferma la tua presenza</h2>
         <div class="filetto rivela" aria-hidden="true"><i></i></div>
-        <p class="testo rivela">Facci sapere se ci sarai: compila i campi e prepara
-          il messaggio da inviarci. <em>I bambini sono i benvenuti.</em></p>
+        <p class="testo rivela">Facci sapere se ci sarai: compila i campi qui sotto,
+          la conferma arriva direttamente a noi. <em>I bambini sono i benvenuti.</em></p>
         <form class="modulo rivela" id="modulo-rsvp">
           <label for="rsvp-nome">Nome e cognome</label>
           <input type="text" id="rsvp-nome" name="nome" autocomplete="name"
-                 placeholder="Il tuo nome">
+                 placeholder="Il tuo nome" required>
           <label id="rsvp-presenza-label">Parteciperai?</label>
           <div class="scelte" role="radiogroup" aria-labelledby="rsvp-presenza-label">
             <label><input type="radio" name="presenza" value="si" checked>Sì, ci sarò</label>
             <label><input type="radio" name="presenza" value="no">Non potrò esserci</label>
           </div>
-          <label for="rsvp-ospiti">Quante persone sarete in totale?</label>
-          <input type="number" id="rsvp-ospiti" name="ospiti" min="1" max="20"
-                 inputmode="numeric" placeholder="1">
-          <label for="rsvp-note">Note (bambini, allergie, altro)</label>
+          <label for="rsvp-ospiti">Quante persone sarete in totale, incluso te?</label>
+          <input type="number" id="rsvp-ospiti" name="ospiti" min="0" max="20"
+                 inputmode="numeric" placeholder="1" required>
+          <label for="rsvp-altri">Nomi degli altri ospiti (facoltativo)</label>
+          <textarea id="rsvp-altri" name="altri"
+                    placeholder="Chi verrà con te"></textarea>
+          <label for="rsvp-bambini">Bambini: quanti e di che età? (facoltativo)</label>
+          <input type="text" id="rsvp-bambini" name="bambini"
+                 placeholder="Es. 1 bambino, 5 anni">
+          <label for="rsvp-allergie">Allergie o intolleranze alimentari (facoltativo)</label>
+          <textarea id="rsvp-allergie" name="allergie"
+                    placeholder="Segnalacele qui"></textarea>
+          <label for="rsvp-note">Note o richieste (facoltativo)</label>
           <textarea id="rsvp-note" name="note"
                     placeholder="Scrivici pure qualsiasi cosa"></textarea>
-          <button class="pulsante" type="submit">Prepara il messaggio</button>
-          <div class="messaggio-pronto" id="messaggio-pronto">
-            <label for="messaggio-testo">Il tuo messaggio</label>
-            <textarea id="messaggio-testo" readonly></textarea>
-            <button class="pulsante" type="button" id="copia-messaggio">Copia messaggio</button>
-            <p class="copiato" id="copiato">Messaggio copiato: incollalo dove vuoi inviarcelo.</p>
+          <button class="pulsante" type="submit" id="rsvp-invia">Invia la conferma</button>
+          <div class="rsvp-fatto" id="rsvp-fatto" role="status">
+            <span class="titolo-fatto">Grazie, conferma ricevuta!</span>
+            Non vediamo l'ora di festeggiare con te.
           </div>
+          <div class="rsvp-fatto" id="rsvp-errore" role="alert">
+            <span class="titolo-fatto">L'invio non è riuscito</span>
+            Nessun problema: puoi confermare dal modulo completo.
+            <a class="link-modulo" href="https://docs.google.com/forms/d/e/1FAIpQLSfQJgEAaukFTc7ZBVsTuKRC5fJJLLbzCoIk4DmfTwZ4sLuZeQ/viewform" target="_blank" rel="noopener">Apri il modulo di conferma</a>
+          </div>
+          <a class="link-modulo" href="https://docs.google.com/forms/d/e/1FAIpQLSfQJgEAaukFTc7ZBVsTuKRC5fJJLLbzCoIk4DmfTwZ4sLuZeQ/viewform" target="_blank" rel="noopener">Preferisci il modulo completo? Aprilo qui</a>
+          <p class="scadenza-rsvp">Ti chiediamo di rispondere entro il 14 maggio 2027.</p>
         </form>
-        <div class="segnaposto rivela">
-          <strong>Dettagli in arrivo</strong>
-          I contatti WhatsApp ed email per inviare la conferma saranno pubblicati qui.
-        </div>
-      </div>
     </section>
 
     <section class="sezione" id="lista-nozze">
@@ -2359,48 +2379,57 @@
     }
   }
 
-  /* RSVP: prepara il messaggio di conferma da copiare e inviare.
-     I contatti (WhatsApp ed email) sono ancora da definire, quindi
-     il messaggio si copia e si incolla dove si preferisce */
+  /* RSVP vero: il modulo del sito invia le risposte al Modulo
+     Google collegato (raccolta unica delle conferme). Invio con
+     fetch no-cors verso formResponse: a invio riuscito compare
+     il ringraziamento sul sito; se la rete blocca l'invio,
+     compare il link al modulo completo */
   var modulo = document.getElementById('modulo-rsvp');
   if (modulo) {
-    var pronto = document.getElementById('messaggio-pronto');
-    var testo = document.getElementById('messaggio-testo');
-    var copiato = document.getElementById('copiato');
+    var fatto = document.getElementById('rsvp-fatto');
+    var errore = document.getElementById('rsvp-errore');
+    var invia = document.getElementById('rsvp-invia');
+    var URL_RSVP = 'https://docs.google.com/forms/d/e/1FAIpQLSfQJgEAaukFTc7ZBVsTuKRC5fJJLLbzCoIk4DmfTwZ4sLuZeQ/formResponse';
     modulo.addEventListener('submit', function (e) {
       e.preventDefault();
-      var nome = document.getElementById('rsvp-nome').value.trim();
+      fatto.classList.remove('visibile');
+      errore.classList.remove('visibile');
       var presenza = modulo.querySelector('input[name="presenza"]:checked');
-      var ospiti = document.getElementById('rsvp-ospiti').value.trim();
-      var note = document.getElementById('rsvp-note').value.trim();
-      var righe = ['Ciao Salvatore e Federica!'];
-      if (presenza && presenza.value === 'no') {
-        righe.push('Purtroppo non potrò esserci il 14 giugno 2027, ma vi penso con affetto.');
-      } else {
-        righe.push('Confermo la mia presenza al vostro matrimonio, lunedì 14 giugno 2027.');
-        if (ospiti) righe.push('Saremo in totale: ' + ospiti + '.');
-      }
-      if (note) righe.push('Note: ' + note);
-      if (nome) righe.push('— ' + nome);
-      testo.value = righe.join('\n');
-      pronto.classList.add('visibile');
-      copiato.classList.remove('visibile');
-      pronto.scrollIntoView({ behavior: riduciMovimento ? 'auto' : 'smooth',
-        block: 'nearest' });
-    });
-    document.getElementById('copia-messaggio').addEventListener('click', function () {
-      function fatto() { copiato.classList.add('visibile'); }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(testo.value).then(fatto).catch(function () {
-          testo.select();
-          document.execCommand('copy');
-          fatto();
+      var viene = !presenza || presenza.value !== 'no';
+      var dati = new URLSearchParams();
+      dati.set('entry.517464628',
+        document.getElementById('rsvp-nome').value.trim());
+      dati.set('entry.1882232217',
+        viene ? 'Sì, ci sarò' : 'Non potrò esserci');
+      dati.set('entry.1556119701', viene
+        ? (document.getElementById('rsvp-ospiti').value.trim() || '1')
+        : '0');
+      dati.set('entry.1293329442',
+        document.getElementById('rsvp-altri').value.trim());
+      dati.set('entry.847316765',
+        document.getElementById('rsvp-bambini').value.trim());
+      dati.set('entry.722053780',
+        document.getElementById('rsvp-allergie').value.trim());
+      dati.set('entry.1130883496',
+        document.getElementById('rsvp-note').value.trim());
+      invia.disabled = true;
+      invia.textContent = 'Invio in corso…';
+      fetch(URL_RSVP, { method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type':
+          'application/x-www-form-urlencoded' },
+        body: dati.toString() })
+        .then(function () {
+          invia.textContent = 'Conferma inviata';
+          fatto.classList.add('visibile');
+          fatto.scrollIntoView({
+            behavior: riduciMovimento ? 'auto' : 'smooth',
+            block: 'nearest' });
+        })
+        .catch(function () {
+          invia.disabled = false;
+          invia.textContent = 'Invia la conferma';
+          errore.classList.add('visibile');
         });
-      } else {
-        testo.select();
-        document.execCommand('copy');
-        fatto();
-      }
     });
   }
 })();
