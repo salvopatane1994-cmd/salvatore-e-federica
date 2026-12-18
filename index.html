@@ -274,6 +274,18 @@
   #busta.in-apertura .riflesso-velluto{animation:none;opacity:0}
   .busta-palco .corpo{position:absolute;inset:0;z-index:0;border-radius:6px;
     background:url(assets/asset-02-21378d59257a.webp) center/100% 100% no-repeat #07162c}
+  /* Interno della busta vista da aperta: la stessa foto del
+     corpo ma scurita e ritagliata alla zona sopra la tasca,
+     punta del lembo disegnato compresa. Compare quando il
+     lembo vero si e' ribaltato: al suo posto non deve restare
+     il lembo disegnato nella foto, ma l'interno in ombra da
+     cui la lettera esce */
+  .interno-dietro{position:absolute;inset:0;z-index:0;opacity:0;
+    pointer-events:none;border-radius:6px;
+    will-change:opacity;backface-visibility:hidden;
+    background:url(assets/asset-02-21378d59257a.webp) center/100% 100% no-repeat #07162c;
+    filter:brightness(.5) saturate(.85);
+    clip-path:polygon(0% 0%,100% 0%,100% 62%,65% 49%,50% 57.5%,35% 49%,0% 62%)}
   /* Durante l'apertura la lettera deve poter salire sopra il
      bordo della busta: il palco smette di ritagliare (i singoli
      strati portano già i loro angoli arrotondati, il riflesso
@@ -1507,6 +1519,7 @@
     <div class="busta-involucro">
     <div class="busta-palco">
       <div class="corpo"></div>
+      <div class="interno-dietro"></div>
       <svg class="ombra-lembo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <polyline points="0,36.6 50,57.7 100,36.6" fill="none"
           stroke="rgba(2,6,16,.10)" stroke-width="14" vector-effect="non-scaling-stroke"/>
@@ -1887,6 +1900,8 @@
   var ombraLembo = busta.querySelector('.ombra-lembo');
   var interno = busta.querySelector('.interno');
   var fessura = busta.querySelector('.fessura');
+  var tasca = busta.querySelector('.tasca');
+  var internoDietro = busta.querySelector('.interno-dietro');
   var lettera = busta.querySelector('.lettera');
   var letteraOmbra = busta.querySelector('.lettera-ombra');
   var letteraLuce = busta.querySelector('.lettera-luce');
@@ -2139,7 +2154,7 @@
        la lettera sale davanti alla fodera, come nella realtà.
        Lo scambio è invisibile perché in quel momento lembo e
        lettera non si sovrappongono */
-    setTimeout(function () { lembo.style.zIndex = '0'; }, 1480);
+    setTimeout(function () { lembo.style.zIndex = '0'; }, 1320);
     anima(lemboLuce,
       [{ opacity: 0 }, { opacity: 0.9 }],
       { delay: 480, duration: 1050, easing: 'ease-out' });
@@ -2153,6 +2168,31 @@
        { opacity: 0.85, offset: 0.79 },
        { opacity: 0, offset: 1 }],
       { duration: 3300, easing: 'ease-in-out' });
+    /* Il pannello frontale e' la foto della busta chiusa, lembo
+       disegnato compreso: se restasse intero, la lettera
+       uscirebbe da dietro un lembo ancora chiuso (la lastra
+       scura segnalata da Salvatore). A lembo vero ormai
+       ribaltato, il pannello viene ritagliato sulla sola tasca:
+       resta il bordo della bocca (in alto al centro, dove era
+       il sigillo) e la lettera esce da li', non da sopra */
+    if (tasca) anima(tasca,
+      [{ clipPath: 'polygon(0% 0%, 35% 0%, 50% 0%, 65% 0%, 100% 0%, 100% 100%, 0% 100%)',
+         offset: 0 },
+       { clipPath: 'polygon(0% 62%, 35% 49%, 50% 57.5%, 65% 49%, 100% 62%, 100% 100%, 0% 100%)',
+         offset: 1 }],
+      { delay: 1250, duration: 450, easing: 'ease-in-out' });
+    /* Dietro la lettera compare l'interno in ombra della
+       busta: il lembo disegnato nella foto del corpo sparisce
+       sotto lo scurimento, resta solo la bocca della tasca */
+    if (internoDietro) anima(internoDietro,
+      [{ opacity: 0 }, { opacity: 1 }],
+      { delay: 1250, duration: 450, easing: 'ease-in-out' });
+    /* Il resto del sigillo sulla tasca svanisce prima che la
+       lettera lo raggiunga salendo: niente pezzi che restano
+       appoggiati sulla carta */
+    anima(sigilloResto,
+      [{ opacity: 1 }, { opacity: 0 }],
+      { delay: 1450, duration: 350, easing: 'ease-out' });
     /* 3) La lettera sale dalla bocca superiore, a lembo già
        ribaltato: stacco lento per attrito, scivolamento morbido,
        assestamento intera sopra la busta col bordo basso appena
@@ -2167,13 +2207,13 @@
            'rotate(0.35deg) scale(1.015)', offset: 0.72 },
        { transform: 'translateY(' + (-salita) + 'px) ' +
            'rotate(0deg) scale(1)', offset: 1 }],
-      { delay: 1720, duration: 1550, easing: 'cubic-bezier(.42,.04,.3,1)' });
+      { delay: 1500, duration: 1550, easing: 'cubic-bezier(.42,.04,.3,1)' });
     anima(letteraLuce,
       [{ opacity: 0.55 }, { opacity: 0 }],
-      { delay: 1720, duration: 1150, easing: 'ease-out' });
+      { delay: 1500, duration: 1150, easing: 'ease-out' });
     anima(letteraOmbra,
       [{ opacity: 0 }, { opacity: 1 }],
-      { delay: 1980, duration: 900, easing: 'ease-out' });
+      { delay: 1760, duration: 900, easing: 'ease-out' });
     /* Rete di sicurezza: in nessun caso la pagina resta chiusa */
     setTimeout(fineTransizione, 8000);
     salitaLettera.finished.then(function () {
