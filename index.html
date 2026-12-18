@@ -869,14 +869,16 @@
 
   /* Il Matrimonio: schede cerimonia e ricevimento complete —
      illustrazioni acquerello coerenti con la hero (niente
-     foto), medaglione blu notte e oro a cavallo della cornice
-     con le icone animate (campane che suonano per la chiesa,
-     calici che brindano per il ricevimento), ora indicativa,
-     indirizzo e pulsante «Apri in Maps». Sotto le schede, la
-     striscia del trasferimento con il segnaposto che percorre
-     la linea dorata tra i due luoghi. Movimenti ampi, solo
-     transform e opacity, niente scintille */
+     foto) a tutta larghezza, da bordo a bordo della scheda
+     (sul telefono da bordo a bordo dello schermo), senza
+     medaglioni sopra le immagini: niente campane né calici.
+     Sotto, ora indicativa, indirizzo e pulsante «Apri in
+     Maps». Sotto le schede, la striscia del trasferimento
+     con il segnaposto che percorre la linea dorata tra i
+     due luoghi. Movimenti ampi, solo transform e opacity,
+     niente scintille */
   .sezione-matrimonio{padding:92px 22px 96px}
+  .sezione-matrimonio .contenuto{max-width:980px}
   .sezione-matrimonio .rivela{transform:translateY(46px);
     transition:opacity 1.15s ease,
       transform 1.15s cubic-bezier(.22,.61,.21,1)}
@@ -885,71 +887,27 @@
     text-align:center}
   @media (max-width:620px){
     .sezione-matrimonio{padding:80px 20px 88px}
-    .schede{grid-template-columns:1fr;max-width:420px;
-      margin-left:auto;margin-right:auto;gap:38px}}
+    .schede{grid-template-columns:1fr;width:100vw;max-width:none;
+      margin-left:calc(50% - 50vw);gap:38px}
+    .sezione-matrimonio .scheda{border-left:0;border-right:0;
+      border-radius:0;outline:none}}
   .scheda{display:flex;flex-direction:column;align-items:center;
     background:linear-gradient(180deg,rgba(255,252,244,.86),
       rgba(255,248,232,.66));
     border:1px solid rgba(184,134,59,.55);
     outline:1px solid rgba(184,134,59,.35);outline-offset:5px;border-radius:6px;
-    padding:14px 14px 34px;box-shadow:0 22px 46px rgba(84,60,20,.16)}
-  .scheda-foto{position:relative;width:100%;overflow:hidden;border-radius:3px}
+    padding:0 20px 34px;overflow:hidden;
+    box-shadow:0 22px 46px rgba(84,60,20,.16)}
+  .scheda-foto{position:relative;width:calc(100% + 40px);
+    margin:0 -20px;overflow:hidden}
   .scheda-foto::after{content:"";position:absolute;inset:9px;
     border:1px solid rgba(236,211,172,.65);border-radius:2px;
     pointer-events:none}
   .scheda-foto img{width:100%;height:auto;aspect-ratio:4/4.6;object-fit:cover}
   .scheda-cerimonia .scheda-foto img{object-position:50% 40%}
   .scheda-ricevimento .scheda-foto img{object-position:50% 44%}
-  /* Medaglione blu notte e oro che si appoggia sulla cornice
-     dell'illustrazione, come i medaglioni del Programma.
-     Dentro, campane e calici sono illustrazioni acquerello
-     realistiche dorate (campana incisa con batacchio, calice
-     con vino dorato, bollicine e riflessi sul vetro), in
-     coppia e animate: le campane oscillano in controtempo
-     dal loro attacco, i calici si inclinano e brindano.
-     Lo sfondo blu notte delle illustrazioni si dissolve nel
-     medaglione con una maschera morbida, senza rettangoli */
-  .scheda-medaglione{position:relative;z-index:1;width:98px;height:98px;
-    margin:-49px auto 0;border-radius:50%;overflow:hidden;
-    display:flex;align-items:center;justify-content:center;
-    background:radial-gradient(circle at 50% 36%,#122344,#091a32 80%);
-    border:1.5px solid #d4af69;color:var(--ambra);
-    box-shadow:0 0 0 6px rgba(242,178,92,.14),
-      0 14px 30px rgba(10,20,40,.38),
-      inset 0 1px 0 rgba(255,236,190,.3)}
-  .coppia{position:absolute;inset:0}
-  .coppia img{position:absolute;height:auto;pointer-events:none;
-    -webkit-user-drag:none;user-select:none;will-change:transform;
-    /* Maschera ampia: il soggetto resta intero e ben visibile,
-       solo i bordi dell'illustrazione si dissolvono nel blu
-       notte del medaglione, senza rettangoli né cuciture */
-    -webkit-mask-image:
-      radial-gradient(ellipse 125% 125% at 50% 50%,
-        #000 76%,transparent 100%),
-      linear-gradient(180deg,transparent 0,#000 3%,
-        #000 97%,transparent 100%);
-    -webkit-mask-composite:source-in;
-    mask-image:
-      radial-gradient(ellipse 125% 125% at 50% 50%,
-        #000 76%,transparent 100%),
-      linear-gradient(180deg,transparent 0,#000 3%,
-        #000 97%,transparent 100%);
-    mask-composite:intersect}
-  /* Illustrazioni ritagliate sul soggetto: le due immagini
-     affiancate non si coprono a vicenda con il loro fondo */
-  .coppia-campane img{width:42%;top:16%}
-  .coppia-campane .campana-sx{left:9%;transform-origin:50% 5%}
-  .coppia-campane .campana-dx{right:9%;transform-origin:50% 5%}
-  .coppia-calici img{width:25%;top:10%}
-  .coppia-calici .calice-sx{left:13.5%;transform-origin:50% 96%}
-  .coppia-calici .calice-dx{right:13.5%;transform-origin:50% 96%;
-    transform:scaleX(-1)}
-  /* Onde del suono e tintinnio sopra le illustrazioni */
-  .scheda-medaglione svg.medaglione-sopra,
-  .momento .medaglione svg.medaglione-sopra{position:absolute;inset:0;
-    width:100%;height:100%;overflow:visible;pointer-events:none}
   .scheda h3{font-family:var(--sans);font-weight:500;font-size:14px;
-    letter-spacing:.32em;text-transform:uppercase;margin:20px 0 6px;
+    letter-spacing:.32em;text-transform:uppercase;margin:30px 0 6px;
     padding-left:.32em;color:var(--inchiostro)}
   .scheda .ora{display:inline-block;font-family:var(--serif);font-weight:600;
     font-size:20px;letter-spacing:.08em;color:var(--oro-scuro);margin:0;
@@ -983,27 +941,6 @@
     box-shadow:0 18px 34px rgba(16,31,66,.38),
       inset 0 1px 0 rgba(255,236,190,.32)}
   .pulsante-maps:active{transform:translateY(1px)}
-  /* Campane che suonano: le due campane dorate oscillano in
-     controtempo dal loro attacco, batacchio compreso, e le
-     onde del suono si allargano ai lati, solo quando la
-     scheda è entrata */
-  .scheda.dentro .campana-sx{
-    animation:campana-suona 2.8s ease-in-out infinite}
-  .scheda.dentro .campana-dx{
-    animation:campana-suona 2.8s ease-in-out -1.4s infinite}
-  @keyframes campana-suona{
-    0%,100%{transform:rotate(-7.5deg)}50%{transform:rotate(7.5deg)}}
-  .suono{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
-  .scheda.dentro .suono{
-    animation:suono-si-allarga 2.8s ease-out infinite}
-  .scheda.dentro .suono.s2{animation-delay:-1.4s}
-  @keyframes suono-si-allarga{
-    0%,100%{opacity:0;transform:scale(.82)}
-    45%{opacity:.95;transform:scale(1.08)}}
-  /* Calici che brindano, come nella scaletta del Programma */
-  .scheda.dentro .calice-sx{animation:brindisi-sx 3.4s ease-in-out infinite}
-  .scheda.dentro .calice-dx{animation:brindisi-dx 3.4s ease-in-out infinite}
-  .scheda.dentro .tintinnio{animation:tintinnio 3.4s ease-in-out infinite}
   /* Trasferimento tra i due luoghi: linea dorata con il
      segnaposto blu notte che la percorre piano da Torre
      Archirafi ad Acireale e ritorno, tempi indicativi e
@@ -1104,12 +1041,16 @@
 
   /* Scaletta animata del programma: una linea dorata si
      riempie scorrendo la pagina, con una testa luminosa che
-     avanza, e i medaglioni con le icone si accendono uno a
-     uno quando la linea li raggiunge — anelli che oscillano,
-     calici che brindano, fiammelle della torta, note che
-     fluttuano. Su schermi larghi i momenti si alternano ai
-     lati della linea, sul telefono la linea sta a sinistra e
-     i testi a destra. Solo transform e opacity */
+     avanza, e i medaglioni si accendono uno a uno quando la
+     linea li raggiunge. Dentro ogni medaglione una foto
+     realistica del momento, ritagliata in cerchio e velata
+     appena di blu notte e oro per restare in palette:
+     fedi d'oro intrecciate, brindisi con calici sotto le
+     luminarie, torta bianca con rose e candeline dorate,
+     invitati che ballano sotto le luci. Su schermi larghi
+     i momenti si alternano ai lati della linea, sul
+     telefono la linea sta a sinistra e i testi a destra.
+     Solo transform e opacity */
   .linea-tempo{position:relative;margin:52px auto 0;max-width:640px;
     padding:10px 0 4px;--riempimento:0}
   .linea-tempo::before{content:"";position:absolute;left:50%;top:0;bottom:0;
@@ -1132,9 +1073,9 @@
     box-shadow:0 0 26px 8px rgba(242,178,92,.45);
     opacity:calc(var(--riempimento) * 4);will-change:top}
   .momento{position:relative;display:grid;align-items:center;
-    grid-template-columns:1fr 92px 1fr;padding:26px 0}
+    grid-template-columns:1fr 104px 1fr;padding:26px 0}
   .momento .medaglione{grid-column:2;justify-self:center;
-    position:relative;z-index:1;width:76px;height:76px;border-radius:50%;
+    position:relative;z-index:1;width:92px;height:92px;border-radius:50%;
     overflow:hidden;
     display:flex;align-items:center;justify-content:center;
     background:radial-gradient(circle at 50% 38%,#122344,#091a32 80%);
@@ -1145,7 +1086,18 @@
     transition:transform .8s cubic-bezier(.22,.61,.21,1),
       opacity .8s ease,border-color .8s ease,box-shadow .8s ease,
       color .8s ease}
-  .momento .medaglione svg{width:44px;height:44px;overflow:visible}
+  .momento .medaglione img{position:absolute;inset:0;width:100%;
+    height:100%;object-fit:cover;transform:scale(1.05);
+    filter:brightness(1.07) saturate(1.06);
+    transition:transform 1.6s cubic-bezier(.22,.61,.21,1)}
+  /* Velo blu notte e oro sulla foto: la raccorda alla palette
+     della sezione senza nasconderla */
+  .momento .medaglione::after{content:"";position:absolute;inset:0;
+    border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 50% 42%,transparent 58%,
+      rgba(9,26,50,.34) 100%),
+      linear-gradient(180deg,rgba(9,26,50,.06),rgba(9,26,50,.16))}
+  .momento.acceso .medaglione img{transform:scale(1.14)}
   .momento .testo-momento{opacity:.45;transform:translateY(16px);
     transition:opacity .9s ease,
       transform .9s cubic-bezier(.22,.61,.21,1)}
@@ -1172,52 +1124,13 @@
     color:rgba(247,236,215,.85)}
   @media (max-width:620px){
     .linea-tempo{max-width:460px}
-    .linea-tempo::before,.linea-riempimento,.linea-testa{left:37px}
-    .momento{grid-template-columns:76px 1fr;padding:22px 0}
-    .momento .medaglione{grid-column:1;width:68px;height:68px}
-    .momento .medaglione svg{width:40px;height:40px}
+    .linea-tempo::before,.linea-riempimento,.linea-testa{left:44px}
+    .momento{grid-template-columns:88px 1fr;padding:22px 0}
+    .momento .medaglione{grid-column:1;width:80px;height:80px}
     .momento:nth-child(odd) .testo-momento,
     .momento:nth-child(even) .testo-momento{grid-column:2;grid-row:1;
       text-align:left;padding:0 0 0 20px}
   }
-  /* Icone animate, solo da accese e con movimenti ampi:
-     gli anelli oscillano intrecciati, i calici si inclinano
-     l'uno verso l'altro e brindano, le fiammelle della torta
-     tremolano, le note salgono e scendono piano */
-  .momento.acceso .anelli{transform-origin:32px 34px;
-    animation:anelli-oscillano 4.5s ease-in-out infinite}
-  @keyframes anelli-oscillano{
-    0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
-  /* I calici realistici si inclinano dalla base l'uno verso
-     l'altro finché i bordi dorati si toccano al centro, poi
-     tornano dritti: il destro è specchiato */
-  .momento.acceso .calice-sx{animation:brindisi-sx 3.4s ease-in-out infinite}
-  .momento.acceso .calice-dx{animation:brindisi-dx 3.4s ease-in-out infinite}
-  @keyframes brindisi-sx{
-    0%,100%{transform:translateX(0) rotate(0deg)}
-    38%,55%{transform:translateX(2%) rotate(10deg)}}
-  @keyframes brindisi-dx{
-    0%,100%{transform:translateX(0) rotate(0deg) scaleX(-1)}
-    38%,55%{transform:translateX(-2%) rotate(-10deg) scaleX(-1)}}
-  .tintinnio{opacity:0;transform-box:fill-box;transform-origin:50% 100%}
-  .momento.acceso .tintinnio{animation:tintinnio 3.4s ease-in-out infinite}
-  @keyframes tintinnio{
-    0%,34%{opacity:0;transform:scale(.7)}
-    46%,60%{opacity:1;transform:scale(1.12)}
-    78%,100%{opacity:0;transform:scale(1.25)}}
-  .fiamma{transform-box:fill-box;transform-origin:50% 100%}
-  .momento.acceso .fiamma{animation:fiamma-tremola 1.6s ease-in-out infinite}
-  .momento.acceso .fiamma.f2{animation-delay:-.55s}
-  .momento.acceso .fiamma.f3{animation-delay:-1.05s}
-  @keyframes fiamma-tremola{
-    0%,100%{transform:scaleY(1) rotate(-2.5deg)}
-    50%{transform:scaleY(1.22) rotate(2.5deg)}}
-  .nota{transform-box:fill-box;transform-origin:50% 50%}
-  .momento.acceso .nota.n1{animation:nota-fluttua 3.8s ease-in-out infinite}
-  .momento.acceso .nota.n2{animation:nota-fluttua 3.8s ease-in-out -1.9s infinite}
-  @keyframes nota-fluttua{
-    0%,100%{transform:translateY(2.5px) rotate(-4deg)}
-    50%{transform:translateY(-4.5px) rotate(4deg)}}
   .orari-nota{margin-top:26px;font-family:var(--serif);font-style:italic;
     font-size:16.5px;color:rgba(247,236,215,.65)}
 
@@ -1325,12 +1238,7 @@
     .momento .medaglione{transform:none;opacity:1;color:var(--ambra);
       border-color:#d4af69;transition:none}
     .momento .testo-momento{opacity:1;transform:none;transition:none}
-    .momento.acceso .anelli,.momento.acceso .calice-sx,
-    .momento.acceso .calice-dx,.momento.acceso .tintinnio,
-    .momento.acceso .fiamma,.momento.acceso .nota{animation:none}
-    .scheda.dentro .campana-sx,.scheda.dentro .campana-dx,
-    .scheda.dentro .suono,.scheda.dentro .calice-sx,
-    .scheda.dentro .calice-dx,.scheda.dentro .tintinnio,
+    .momento .medaglione img{transition:none;transform:none}
     .trasferimento.dentro .percorso-segnaposto{animation:none}
     .pulsante-maps,.percorso-link{transition:none}
     .lanterna{animation:none}
@@ -1504,20 +1412,6 @@
                    decoding="async" width="900" height="1800"
                    alt="Illustrazione ad acquerello: chiesa bianca di un borgo siciliano sul mare al tramonto, con l'Etna sullo sfondo, rami d'ulivo, limoni e zagara.">
             </div>
-            <span class="scheda-medaglione" aria-hidden="true">
-              <span class="coppia coppia-campane">
-                <img class="campana-sx" src="assets/asset-15-5180457f7d15.webp"
-                     alt="" loading="lazy" decoding="async" width="384" height="544">
-                <img class="campana-dx" src="assets/asset-15-5180457f7d15.webp"
-                     alt="" loading="lazy" decoding="async" width="384" height="544">
-              </span>
-              <svg class="medaglione-sopra" viewBox="0 0 64 64" fill="none"
-                   stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round">
-                <path class="suono s1" d="M5 25 a12 12 0 0 0 0 14 M59 25 a12 12 0 0 1 0 14"/>
-                <path class="suono s2" d="M9.5 28 a8 8 0 0 0 0 8 M54.5 28 a8 8 0 0 1 0 8"/>
-              </svg>
-            </span>
             <h3>Cerimonia</h3>
             <p class="ora">Ore 17:00 circa</p>
             <p class="luogo">Santa Maria del Rosario</p>
@@ -1538,21 +1432,6 @@
                    decoding="async" width="900" height="1800"
                    alt="Illustrazione ad acquerello: tavoli da banchetto in un giardino siciliano al crepuscolo, con limoni, zagara, lanterne accese e l'Etna sotto un cielo blu notte.">
             </div>
-            <span class="scheda-medaglione" aria-hidden="true">
-              <span class="coppia coppia-calici">
-                <img class="calice-sx" src="assets/asset-17-fec8552dda31.webp"
-                     alt="" loading="lazy" decoding="async" width="211" height="615">
-                <img class="calice-dx" src="assets/asset-17-fec8552dda31.webp"
-                     alt="" loading="lazy" decoding="async" width="211" height="615">
-              </span>
-              <svg class="medaglione-sopra" viewBox="0 0 64 64" fill="none"
-                   stroke="currentColor" stroke-width="2.2"
-                   stroke-linecap="round">
-                <g class="tintinnio">
-                  <path d="M32 3 v8 M19 6 l4.5 6.5 M45 6 l-4.5 6.5"/>
-                </g>
-              </svg>
-            </span>
             <h3>Ricevimento</h3>
             <p class="ora">Ore 19:00 circa</p>
             <p class="luogo">Giardini di Tecla</p>
@@ -1611,15 +1490,8 @@
           <span class="linea-testa" aria-hidden="true"></span>
           <div class="momento">
             <span class="medaglione" aria-hidden="true">
-              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor"
-                   stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <g class="anelli">
-                  <circle cx="25" cy="40" r="14"/>
-                  <circle cx="41" cy="40" r="14"/>
-                  <path d="M41 26 L35 15 h12 Z" fill="rgba(242,178,92,.28)"/>
-                  <path d="M35 15 l6 6 6-6 M41 21 v5"/>
-                </g>
-              </svg>
+              <img src="assets/asset-eb1336865128.webp" alt="" loading="lazy"
+                   decoding="async" width="640" height="640">
             </span>
             <div class="testo-momento">
               <p class="ora">17:00 circa</p>
@@ -1629,19 +1501,8 @@
           </div>
           <div class="momento">
             <span class="medaglione" aria-hidden="true">
-              <span class="coppia coppia-calici">
-                <img class="calice-sx" src="assets/asset-17-fec8552dda31.webp"
-                     alt="" loading="lazy" decoding="async" width="211" height="615">
-                <img class="calice-dx" src="assets/asset-17-fec8552dda31.webp"
-                     alt="" loading="lazy" decoding="async" width="211" height="615">
-              </span>
-              <svg class="medaglione-sopra" viewBox="0 0 64 64" fill="none"
-                   stroke="currentColor" stroke-width="2.2"
-                   stroke-linecap="round">
-                <g class="tintinnio">
-                  <path d="M32 3 v8 M19 6 l4.5 6.5 M45 6 l-4.5 6.5"/>
-                </g>
-              </svg>
+              <img src="assets/asset-c7f322e168f8.webp" alt="" loading="lazy"
+                   decoding="async" width="480" height="480">
             </span>
             <div class="testo-momento">
               <p class="ora">19:00 circa</p>
@@ -1651,19 +1512,8 @@
           </div>
           <div class="momento">
             <span class="medaglione" aria-hidden="true">
-              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor"
-                   stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <path class="fiamma f1" d="M20 8 q4 5 0 9 q-4-4 0-9 Z"
-                      fill="rgba(255,214,140,.85)" stroke="none"/>
-                <path class="fiamma f2" d="M32 5 q4.5 5.5 0 10 q-4.5-4.5 0-10 Z"
-                      fill="rgba(255,214,140,.95)" stroke="none"/>
-                <path class="fiamma f3" d="M44 8 q4 5 0 9 q-4-4 0-9 Z"
-                      fill="rgba(255,214,140,.85)" stroke="none"/>
-                <path d="M20 17 v8 M32 15 v10 M44 17 v8"/>
-                <path d="M14 25 h36 v11 H14 Z" fill="rgba(242,178,92,.14)"/>
-                <path d="M9 36 h46 v13 H9 Z" fill="rgba(242,178,92,.22)"/>
-                <path d="M5 55 h54"/>
-              </svg>
+              <img src="assets/asset-8ffe93fe6d16.webp" alt="" loading="lazy"
+                   decoding="async" width="640" height="640">
             </span>
             <div class="testo-momento">
               <p class="ora dettagli">Dettagli in arrivo</p>
@@ -1673,21 +1523,8 @@
           </div>
           <div class="momento">
             <span class="medaglione" aria-hidden="true">
-              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor"
-                   stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <g class="nota n1">
-                  <ellipse cx="20" cy="48" rx="7.5" ry="5.5"
-                           transform="rotate(-18 20 48)"
-                           fill="rgba(242,178,92,.25)"/>
-                  <path d="M27.5 46 V16 q9 2 12 10"/>
-                </g>
-                <g class="nota n2">
-                  <ellipse cx="42" cy="54" rx="6.5" ry="4.8"
-                           transform="rotate(-18 42 54)"
-                           fill="rgba(242,178,92,.18)"/>
-                  <path d="M48.5 52 V30 q7.5 1.6 10 8"/>
-                </g>
-              </svg>
+              <img src="assets/asset-3ef2e26c24e1.webp" alt="" loading="lazy"
+                   decoding="async" width="640" height="640">
             </span>
             <div class="testo-momento">
               <p class="ora dettagli">Dettagli in arrivo</p>
