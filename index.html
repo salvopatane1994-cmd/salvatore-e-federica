@@ -2027,7 +2027,7 @@
        sotto la linea della bocca), come un biglietto vero */
     var salita = anima(carta,
       [{ transform: 'translate(-50%,6%) scale(1)', offset: 0 },
-       { transform: 'translate(-50%,-88%) scale(1)', offset: 1 }],
+       { transform: 'translate(-50%,-97%) scale(1)', offset: 1 }],
       { delay: 700, duration: 1250,
         easing: 'cubic-bezier(.22,1,.36,1)' });
     salita.finished.then(function () {
@@ -2040,7 +2040,7 @@
       anima(chiusa, [{ opacity: 1 }, { opacity: 0 }],
         { delay: 150, duration: 800, easing: 'ease-in-out' });
       anima(carta,
-        [{ transform: 'translate(-50%,-88%) scale(1)' },
+        [{ transform: 'translate(-50%,-97%) scale(1)' },
          { transform: 'translate(-50%,-52%) scale(1.32)' }],
         { duration: 850, easing: 'cubic-bezier(.22,1,.36,1)' });
       anima(aperta, [{ opacity: 1 }, { opacity: 0 }],
@@ -2051,7 +2051,7 @@
          gia' montata e pronta sotto: nessun fotogramma vuoto */
       var uscita = anima(busta,
         [{ opacity: 1 }, { opacity: 0 }],
-        { delay: 800, duration: 850, easing: 'ease-in-out' });
+        { delay: 1050, duration: 850, easing: 'ease-in-out' });
       uscita.finished.then(fineTransizione).catch(function () {});
     }).catch(function () {});
   }
