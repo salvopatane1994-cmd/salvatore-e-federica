@@ -112,6 +112,14 @@
      con soli transform/opacity, senza decodifica video */
   #busta:focus-visible{outline:2px solid rgba(150,105,45,.85);
     outline-offset:-10px}
+  /* Video dell'apertura: la tela WebGL sta sopra la scena,
+     invisibile finché il video non parte; il video sorgente
+     resta nella pagina (minuscolo e trasparente) perché il
+     browser continui a decodificarlo */
+  .busta-video{position:absolute;left:0;top:0;z-index:3;opacity:0;
+    pointer-events:none;will-change:opacity}
+  .busta-video-src{position:fixed;left:0;top:0;width:2px;height:2px;
+    opacity:0;pointer-events:none}
   /* Cornice siciliana alleggerita: doppia linea oro sottile tutto
      intorno e illustrazioni solo ai quattro angoli, ridotte e
      delicate, che si rivelano con eleganza all'ingresso */
@@ -640,6 +648,16 @@
      non parte (o con movimento ridotto) si vede l'immagine
      statica, identica al primo fotogramma. */
   .poster-coppia{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  /* Durante la dissolvenza dal cartoncino la hero arriva senza
+     nomi (stessa illustrazione, con nomi e data tolti e la
+     pergamena ricostruita): così i nomi del cartoncino e quelli
+     della hero non sono mai visibili insieme. Poi i nomi si
+     scrivono da sinistra a destra, come sulla busta. Su PC i
+     nomi sono testo di pagina e vengono solo nascosti */
+  .hero-senza-nomi{position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;display:none}
+  .palco.nomi-nascosti .hero-senza-nomi{display:block}
+  .palco.nomi-nascosti .hero-nomi-pc{visibility:hidden}
   /* Versione panoramica della hero, solo per schermi larghi:
      sul telefono resta nascosta e vale l'illustrazione verticale */
   .hero-larga{display:none}
@@ -1232,7 +1250,8 @@
   @media (min-width:900px) and (min-aspect-ratio:1/1){
     .hero-sfondo,.hero::before,.hero::after{display:none}
     .hero .palco{width:100%;height:100%;aspect-ratio:auto}
-    .palco>img:not(.hero-larga),.poster-coppia{display:none}
+    .palco>img:not(.hero-larga),.poster-coppia,
+    .palco.nomi-nascosti .hero-senza-nomi{display:none}
     .hero-larga{display:block;position:absolute;inset:0;
       width:100%;height:100%;object-fit:cover;
       object-position:50% 70%;transform-origin:50% 60%;
@@ -1430,6 +1449,10 @@
 <body>
 
 <div id="busta" role="button" tabindex="0" aria-label="Tocca per aprire l'invito di Salvatore e Federica">
+  <canvas class="busta-video" width="720" height="856" aria-hidden="true"></canvas>
+  <video class="busta-video-src" src="assets/busta-apertura-alfa.mp4"
+         muted playsinline preload="auto" crossorigin="anonymous"
+         disablepictureinpicture aria-hidden="true"></video>
   <div class="cornice" aria-hidden="true">
     <img class="angolo-illustrato aa-as" src="assets/asset-06-e4e1c2c87aa6.webp" alt="" fetchpriority="high">
     <img class="angolo-illustrato aa-ad" src="assets/asset-07-f3340617e847.webp" alt="" fetchpriority="high">
@@ -1493,6 +1516,8 @@
            alt="Salvatore e Federica, 14 giugno 2027: coppia che balla un lento al tramonto su una terrazza siciliana con ulivo, lei in abito da sposa aderente, carretto con arance, testa di Moro, lanterne, vasi in maiolica, paese ed Etna sullo sfondo.">
       <img class="poster-coppia" id="poster-coppia" src="assets/asset-10-c44cf633d539.jpg"
            fetchpriority="high" alt="" aria-hidden="true">
+      <img class="hero-senza-nomi" src="assets/hero-senza-nomi.jpg"
+           alt="" aria-hidden="true">
       <img class="hero-larga" src="assets/asset-fc97b511fd82.webp"
            fetchpriority="high" alt="" aria-hidden="true">
       <div class="hero-nomi-pc" aria-hidden="true">
@@ -1821,10 +1846,6 @@
   var interno = busta.querySelector('.interno');
   var fessura = busta.querySelector('.fessura');
   var cartaOmbra = busta.querySelector('.carta-ombra');
-  /* Due varianti del sigillo in prova: ?sigillo=intero (si
-     stacca intero dalla busta e si solleva) oppure, di serie,
-     il sigillo resta intero sul lembo e si apre con lui */
-  var sigilloIntero = /[?&]sigillo=intero\b/.test(location.search);
   var baglioreSigillo = busta.querySelector('.bagliore-sigillo');
   var sigilloResto = busta.querySelector('.sigillo-resto');
   var tocca = busta.querySelector('.tocca');
@@ -1947,9 +1968,8 @@
 
   /* Apertura «la carta è la hero», circa 4 secondi, un'unica
      timeline con lo stesso istante di partenza:
-     1) il sigillo si stacca: intero dalla busta, sollevandosi e
-        svanendo (?sigillo=intero), oppure resta intero sul lembo
-        che fa un piccolo strappo e lo porta via con sé; titolo,
+     1) il sigillo resta intero sul lembo, che fa un piccolo
+        strappo e lo porta via con sé; titolo,
         nomi, data e cornice svaniscono piano;
      2) il lembo si solleva in 3D e si ribalta dietro la busta
         mostrando la fodera blu notte;
@@ -1960,10 +1980,265 @@
      4) la busta scivola via in basso, piena, e il cartoncino si
         allarga fino a diventare la hero: a fine corsa è già la
         pagina vera, senza scambi né dissolvenze.
-     Solo transform, opacity e il ritaglio del cartoncino. */
+     Solo transform, opacity e il ritaglio del cartoncino.
+     È l'apertura di riserva, quando il video non può partire
+     (WebGL assente o riproduzione negata). */
   function avviaTransizione() {
-    avviaTransizioneClassica();
+    if (!avviaTransizioneVideo()) avviaTransizioneClassica();
   }
+
+  /* ===== Apertura col video realistico =====
+     La busta vera che si apre è un video: il sigillo si crepa e
+     si spezza, il lembo si alza e si ribalta, il cartoncino con
+     i nomi sale dalla tasca. Il video è scontornato (busta,
+     cartoncino e ombre morbide, senza lo sfondo beige) e
+     stabilizzato, così la busta resta ferma sulla pergamena
+     della pagina come su un tavolo: nessun riquadro, nessun
+     bordo. Nel file colore e trasparenza stanno affiancati
+     (sinistra colore premoltiplicato, destra trasparenza) e
+     una piccola tela WebGL li ricompone a ogni fotogramma:
+     funziona con un normale MP4 H.264 su ogni telefono.
+     Misure del fotogramma (720×856): la busta chiusa occupa
+     x 30-690 e parte da y 278; a fine video il blocco dei nomi
+     sul cartoncino ha centro (358,5; 189,5) e larghezza 305. */
+  var VB = { larg: 720, alt: 856, bustaX: 30, bustaY: 278, bustaL: 660,
+    nomiX: 358.5, nomiY: 189.5, nomiL: 305 };
+
+  function preparaTela(tela) {
+    var gl = null;
+    try {
+      gl = tela.getContext('webgl', { premultipliedAlpha: true,
+        alpha: true, antialias: false }) ||
+        tela.getContext('experimental-webgl');
+    } catch (e) { gl = null; }
+    if (!gl) return null;
+    function shader(tipo, testo) {
+      var s = gl.createShader(tipo);
+      gl.shaderSource(s, testo); gl.compileShader(s);
+      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+    }
+    var vs = shader(gl.VERTEX_SHADER,
+      'attribute vec2 p;varying vec2 uv;void main(){' +
+      'uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}');
+    /* Metà sinistra colore, metà destra trasparenza: le
+       coordinate restano mezzo pixel dentro ciascuna metà, così
+       il filtro lineare non mescola le due */
+    var fs = shader(gl.FRAGMENT_SHADER,
+      'precision mediump float;uniform sampler2D t;varying vec2 uv;' +
+      'void main(){float x=(uv.x*719.+.5)/1440.;' +
+      'vec3 c=texture2D(t,vec2(x,uv.y)).rgb;' +
+      'float a=texture2D(t,vec2(x+.5,uv.y)).r;' +
+      'gl_FragColor=vec4(min(c,vec3(a)),a);}');
+    if (!vs || !fs) return null;
+    var prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+    var buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    var tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.viewport(0, 0, tela.width, tela.height);
+    gl.clearColor(0, 0, 0, 0);
+    return function (video) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB,
+        gl.UNSIGNED_BYTE, video);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+  }
+
+  /* Dove stanno i nomi nella hero, a hero ferma: su PC sono
+     testo di pagina, sul telefono sono dipinti
+     nell'illustrazione (756×1344: centro 377,5; 312, larghi
+     585) */
+  function nomiHero() {
+    var testo = palco.querySelector('.hero-nomi-testo');
+    if (testo && testo.offsetParent !== null &&
+        getComputedStyle(palco.querySelector('.hero-nomi-pc')).display !== 'none') {
+      var r = testo.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, l: r.width };
+    }
+    var p = palco.getBoundingClientRect();
+    var sc = Math.max(p.width / 756, p.height / 1344);
+    var ox = p.left + (p.width - 756 * sc) / 2;
+    var oy = p.top + (p.height - 1344 * sc) / 2;
+    return { x: ox + 377.5 * sc, y: oy + 312 * sc, l: 585 * sc };
+  }
+
+  /* I nomi della hero si scrivono da sinistra a destra, a
+     dissolvenza finita. Telefono: la copia senza nomi viene
+     ritagliata da sinistra e scopre i nomi dipinti (x 11-89%
+     dell'illustrazione). PC: il testo si rivela come i nomi
+     sulla busta e la data entra subito dopo */
+  function scriviNomi() {
+    if (!palco.classList.contains('nomi-nascosti')) return;
+    var copia = palco.querySelector('.hero-senza-nomi');
+    var pc = palco.querySelector('.hero-nomi-pc');
+    var suPc = pc && getComputedStyle(pc).display !== 'none';
+    var fatto = function () { palco.classList.remove('nomi-nascosti'); };
+    if (riduciMovimento || !document.body.animate) { fatto(); return; }
+    if (suPc) {
+      palco.classList.remove('nomi-nascosti');
+      var testo = pc.querySelector('.hero-nomi-testo');
+      var data = pc.querySelector('.hero-data-testo');
+      testo.animate(
+        [{ opacity: 0.35, clipPath: 'inset(-35% 102% -35% -4%)' },
+         { opacity: 1, clipPath: 'inset(-35% -12% -35% -6%)' }],
+        { duration: 1150, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'backwards' });
+      data.animate(
+        [{ opacity: 0, transform: 'translateY(8px)' },
+         { opacity: 1, transform: 'translateY(0)' }],
+        { delay: 650, duration: 800, easing: 'cubic-bezier(.22,.61,.21,1)', fill: 'backwards' });
+      return;
+    }
+    if (!copia) { fatto(); return; }
+    var scrittura = copia.animate(
+      [{ clipPath: 'inset(0 0 0 10%)' }, { clipPath: 'inset(0 0 0 90%)' }],
+      { duration: 1300, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' });
+    scrittura.finished.then(function () {
+      fatto(); scrittura.cancel();
+    }).catch(fatto);
+  }
+
+  function avviaTransizioneVideo() {
+    var tela = busta.querySelector('.busta-video');
+    var video = busta.querySelector('.busta-video-src');
+    if (!tela || !video || !window.WebGLRenderingContext) return false;
+    var disegna = preparaTela(tela);
+    if (!disegna) return false;
+    transizioneInCorso = true;
+    busta.classList.add('in-apertura');
+
+    /* La tela si sovrappone al pixel alla busta della pagina */
+    var rett = bustaPalco.getBoundingClientRect();
+    var k = rett.width / VB.bustaL;
+    var telaX = rett.left - VB.bustaX * k;
+    var telaY = rett.top - VB.bustaY * k;
+    tela.style.left = telaX + 'px';
+    tela.style.top = telaY + 'px';
+    tela.style.width = VB.larg * k + 'px';
+    tela.style.height = VB.alt * k + 'px';
+
+    function anima(elemento, quadri, opzioni) {
+      if (!opzioni.fill) opzioni.fill = 'both';
+      if (!opzioni.easing) opzioni.easing = 'cubic-bezier(.45,.05,.25,1)';
+      var a = elemento.animate(quadri, opzioni);
+      animazioni.push(a);
+      return a;
+    }
+    /* Titolo, nomi, data, pulsante e cornice svaniscono piano;
+       la busta resta ferma dov'è */
+    anima(tocca, [{ opacity: 0.95 }, { opacity: 0 }],
+      { delay: 60, duration: 520, easing: 'ease-in-out' });
+    anima(invitati,
+      [{ opacity: 1, transform: 'translateY(0px)' },
+       { opacity: 0, transform: 'translateY(-12px)' }],
+      { delay: 150, duration: 1000, easing: 'ease-in-out' });
+    anima(sottoBusta,
+      [{ opacity: 1, transform: 'translateY(0px)' },
+       { opacity: 0, transform: 'translateY(12px)' }],
+      { delay: 150, duration: 1000, easing: 'ease-in-out' });
+    anima(cornice,
+      [{ opacity: 1, transform: 'scale(1)' },
+       { opacity: 0, transform: 'scale(1.018)' }],
+      { delay: 220, duration: 1100, easing: 'ease-in-out' });
+    if (alone) anima(alone,
+      [{ opacity: getComputedStyle(alone).opacity }, { opacity: 0 }],
+      { delay: 220, duration: 1100, easing: 'ease-in-out' });
+
+    var mostrato = false, concluso = false, ripiego = false;
+    function ripiega() {
+      /* Il video non parte: si torna all'animazione disegnata */
+      if (mostrato || ripiego || paginaRivelata) return;
+      ripiego = true;
+      try { video.pause(); } catch (e) {}
+      transizioneInCorso = false;
+      avviaTransizioneClassica();
+    }
+    function mostra() {
+      /* Primo fotogramma pronto: la busta del video prende il
+         posto di quella della pagina, nello stesso punto */
+      mostrato = true;
+      anima(tela, [{ opacity: 0 }, { opacity: 1 }],
+        { duration: 160, easing: 'linear' });
+      anima(involucro, [{ opacity: 1 }, { opacity: 0 }],
+        { delay: 60, duration: 160, easing: 'linear' });
+    }
+    function prossimo() {
+      if (video.requestVideoFrameCallback) {
+        video.requestVideoFrameCallback(fotogramma);
+      } else {
+        requestAnimationFrame(fotogramma);
+      }
+    }
+    function fotogramma() {
+      if (paginaRivelata || ripiego) return;
+      if (video.readyState >= 2) {
+        try { disegna(video); } catch (e) { ripiega(); return; }
+        if (!mostrato && video.currentTime > 0) mostra();
+      }
+      if (!video.ended && !concluso) prossimo();
+    }
+
+    /* Finale: un unico movimento di camera. Pergamena, busta e
+       cartoncino avanzano insieme finché i nomi del cartoncino
+       arrivano dove stanno i nomi nella hero; intanto la scena
+       si dissolve nella hero, che continua lo stesso movimento
+       e si assesta. La coppia comincia a ballare */
+    function finale() {
+      if (concluso || paginaRivelata) return;
+      concluso = true;
+      if (!mostrato) { ripiega(); return; }
+      try { disegna(video); } catch (e) {}
+      palco.classList.add('entrata');
+      var meta = nomiHero();
+      palco.classList.add('nomi-nascosti');
+      setTimeout(scriviNomi, 1380);
+      var nx = telaX + VB.nomiX * k, ny = telaY + VB.nomiY * k;
+      var S = Math.max(1.35, Math.min(2.6, meta.l * 0.72 / (VB.nomiL * k)));
+      var tx = meta.x - S * nx, ty = meta.y - S * ny;
+      busta.style.transformOrigin = '0 0';
+      var spinta = anima(busta,
+        [{ transform: 'translate(0px,0px) scale(1)' },
+         { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + S + ')' }],
+        { duration: 1600, easing: 'cubic-bezier(.55,.02,.3,1)' });
+      anima(busta, [{ opacity: 1 }, { opacity: 0 }],
+        { delay: 620, duration: 860, easing: 'ease-in-out' });
+      anima(palco,
+        [{ transform: 'scale(1.08)' }, { transform: 'scale(1)' }],
+        { duration: 1700, easing: 'cubic-bezier(.3,0,.2,1)' });
+      avviaDanza();
+      spinta.finished.then(fineTransizione).catch(function () {});
+      setTimeout(fineTransizione, 2600);
+    }
+
+    video.addEventListener('ended', finale);
+    /* Rete di sicurezza: se il video si ferma a metà, il finale
+       parte comunque e la pagina si apre */
+    setTimeout(finale, 8000);
+    setTimeout(function () { if (!mostrato) ripiega(); }, 2200);
+    try { video.currentTime = 0; } catch (e) {}
+    var promessa = video.play();
+    if (promessa && promessa.then) {
+      promessa.then(prossimo).catch(ripiega);
+    } else {
+      prossimo();
+    }
+    return true;
+  }
+
 
   function avviaTransizioneClassica() {
     if (paginaRivelata || transizioneInCorso) return;
@@ -1987,8 +2262,8 @@
     sigillo.style.webkitClipPath = 'none';
     sigilloResto.style.visibility = 'hidden';
 
-    var T_LEMBO = sigilloIntero ? 560 : 120;
-    var D_LEMBO = sigilloIntero ? 1250 : 1350;
+    var T_LEMBO = 120;
+    var D_LEMBO = 1350;
     var T_CARTA = Math.round(T_LEMBO + D_LEMBO * 0.86);
     var D_CARTA = 1150;
     var T_ESPANDE = T_CARTA + D_CARTA + 140;
@@ -2024,28 +2299,7 @@
 
     /* 1) Il sigillo */
     var C = 'translate(-50%,-50%) ';
-    if (sigilloIntero) {
-      /* Si stacca intero: si solleva verso chi guarda con
-         un'ombra che si allarga sotto, ruota appena e poi vola
-         via in alto, fuori dallo schermo, sempre pieno: mai una
-         ceralacca semitrasparente sul blu, che sembrerebbe sporca */
-      var rs = sigillo.getBoundingClientRect();
-      var via = -Math.round(rs.top + rs.height * 1.6);
-      anima(sigillo,
-        [{ transform: C + 'translateY(0px) scale(1) rotate(0deg)',
-           filter: 'drop-shadow(0 1px 1px rgba(0,0,0,.3))', offset: 0,
-           easing: 'cubic-bezier(.3,.1,.3,1)' },
-         { transform: C + 'translateY(-10px) scale(1.16) rotate(-4deg)',
-           filter: 'drop-shadow(0 12px 9px rgba(0,0,0,.42))', offset: 0.42,
-           easing: 'cubic-bezier(.55,0,.85,.35)' },
-         { transform: C + 'translateY(' + via + 'px) scale(1.3) rotate(-14deg)',
-           filter: 'drop-shadow(0 22px 14px rgba(0,0,0,.3))', offset: 1 }],
-        { delay: 80, duration: 900, easing: 'linear' });
-      anima(baglioreSigillo,
-        [{ opacity: 0, offset: 0 }, { opacity: 0.3, offset: 0.4 },
-         { opacity: 0, offset: 1 }],
-        { delay: 160, duration: 700, easing: 'ease-out' });
-    } else {
+    {
       /* Resta sul lembo: un piccolo strappo della ceralacca che
          tiene ancora, poi il lembo lo porta via con sé */
       anima(sigillo,
@@ -2069,13 +2323,7 @@
     /* 2) Il lembo: strappo (solo se il sigillo è sul lembo),
        stacco, passaggio di taglio senza sosta, ribaltamento
        dietro la busta e piccolo assestamento come carta rigida */
-    var quadriLembo = sigilloIntero ?
-      [{ transform: 'rotateX(0deg)', offset: 0 },
-       { transform: 'rotateX(34deg)', offset: 0.34 },
-       { transform: 'rotateX(92deg)', offset: 0.62 },
-       { transform: 'rotateX(160deg)', offset: 0.88 },
-       { transform: 'rotateX(172deg)', offset: 0.96 },
-       { transform: 'rotateX(168deg)', offset: 1 }] :
+    var quadriLembo =
       [{ transform: 'rotateX(0deg)', offset: 0 },
        { transform: 'rotateX(7deg)', offset: 0.09 },
        { transform: 'rotateX(4deg)', offset: 0.17 },
