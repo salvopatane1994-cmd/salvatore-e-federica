@@ -1574,6 +1574,15 @@
     .menu-hero .v-giu .scorri-testo,
     .menu-hero .v-giu .scorri-freccia{opacity:1 !important}
   }
+
+  /* Assestamento hero durante la dissolvenza finale: parte da
+     un soffio di zoom e si ferma mentre il video sfuma, cosi'
+     il passaggio video -> hero e' un movimento unico e non
+     si vede la doppia immagine dei nomi */
+  html.aperto .palco>img{animation:hero-assesta .95s ease-out both}
+  @keyframes hero-assesta{
+    from{transform:scale(1.055)}
+    to{transform:scale(1)}}
 </style>
 <noscript><style>
   #busta,#velo-luce{display:none}
@@ -2083,13 +2092,20 @@
          gia' montata e visibile sotto l'intro */
       var uscita = busta.animate(
         [{ opacity: 1 }, { opacity: 0 }],
-        { duration: 750, easing: 'ease-in-out', fill: 'both' });
+        { duration: 500, easing: 'ease-in-out', fill: 'both' });
       animazioni.push(uscita);
       uscita.finished.then(fineTransizione)
         .catch(function () { fineTransizione(); });
     }
     v.addEventListener('ended', chiudi);
     v.addEventListener('error', chiudi, true);
+    /* La dissolvenza parte circa un secondo prima della fine,
+       mentre la scena del video si sta ancora trasformando:
+       il movimento maschera la diversa inquadratura tra
+       l'ultimo fotogramma del video e la hero */
+    v.addEventListener('timeupdate', function () {
+      if (v.duration && v.currentTime >= v.duration - 1.05) chiudi();
+    });
     setTimeout(chiudi, 15000);
     var promessa = v.play();
     if (promessa && promessa.catch) {
