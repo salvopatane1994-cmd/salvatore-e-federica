@@ -692,6 +692,16 @@
     .hero .palco .hero-larga{object-fit:contain;
       background:#0d1d3a;animation:none}
   }
+
+  /* Ultimo fotogramma del video come base visiva del passaggio:
+     stessa inquadratura del video (cover, center top), quindi
+     drappo, nomi e data non saltano; da li' dissolvenza di
+     0,6s sulla hero definitiva */
+  #busta .intro-ultimo{position:absolute;inset:0;width:100%;
+    height:100%;object-fit:cover;object-position:center top;
+    z-index:3;opacity:0}
+  #busta #intro-video{object-position:center top}
+  .hero .palco>img{object-position:center top}
   .hero{position:relative;overflow:hidden;isolation:isolate;display:flex;
     align-items:center;justify-content:center;height:100svh;background:var(--notte)}
   /* Sfondo di riempimento: miniatura già sfocata in origine, nessun
@@ -1583,6 +1593,31 @@
   @keyframes hero-assesta{
     from{transform:scale(1.055)}
     to{transform:scale(1)}}
+
+  /* SCORRI definitivo: pillola HTML blu notte fissa in basso
+     sopra la hero (non serve scorrere per trovarla), stessa
+     posizione e colori di quella disegnata nell'immagine */
+  .menu-hero .v-giu{background:rgba(11,22,44,.94) !important;
+    border:1px solid rgba(212,175,105,.9) !important;
+    box-shadow:0 12px 28px rgba(4,10,26,.35) !important;
+    -webkit-backdrop-filter:none !important;backdrop-filter:none !important;
+    width:auto !important;height:auto !important;
+    padding:13px 26px !important;flex-direction:row !important;
+    gap:10px !important;border-radius:999px !important;
+    top:auto !important;
+    bottom:max(2.6%,env(safe-area-inset-bottom,0px)) !important}
+  .menu-hero .v-giu .scorri-testo{opacity:1 !important;
+    animation:none !important;color:#fff8ea !important;
+    font-size:14px;letter-spacing:.34em;text-shadow:none !important}
+  .menu-hero .v-giu .scorri-freccia{opacity:1 !important;
+    animation:none !important;position:relative !important;
+    width:12px !important;height:12px !important;
+    border:none !important;background:none !important;
+    box-shadow:none !important}
+  .menu-hero .v-giu .scorri-freccia::after{
+    border-right:2px solid #ecd3ac !important;
+    border-bottom:2px solid #ecd3ac !important}
+  .menu-hero .v-giu .scorri-freccia::before{display:none !important}
 </style>
 <noscript><style>
   #busta,#velo-luce{display:none}
@@ -1601,6 +1636,7 @@
 <div id="busta" role="button" tabindex="0" aria-label="Tocca per aprire l'invito di Salvatore e Federica">
   <img class="intro-poster" src="assets/busta-chiusa.jpg" alt="" fetchpriority="high">
   <video id="intro-video" src="assets/apertura-busta.mp4" poster="assets/busta-chiusa.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+  <img class="intro-ultimo" src="assets/hero-ultimo-frame.jpg" alt="" aria-hidden="true">
 </div>
 <div id="velo-luce" aria-hidden="true">
   <span class="velo-caldo"></span>
@@ -2088,25 +2124,30 @@
     function chiudi() {
       if (finito) return;
       finito = true;
-      /* Dissolvenza morbida e veloce sulla hero serale,
-         gia' montata e visibile sotto l'intro */
+      /* Prima l'ultimo fotogramma del video diventa la base
+         visiva (identico al video che finisce: nessun salto),
+         poi dissolvenza di 0,6s sulla hero definitiva */
+      var ultimo = busta.querySelector('.intro-ultimo');
+      if (ultimo) ultimo.style.opacity = '1';
+      if (v.pause) v.pause();
       var uscita = busta.animate(
         [{ opacity: 1 }, { opacity: 0 }],
-        { duration: 500, easing: 'ease-in-out', fill: 'both' });
+        { duration: 1200, easing: 'ease-in-out', fill: 'both' });
       animazioni.push(uscita);
       uscita.finished.then(fineTransizione)
         .catch(function () { fineTransizione(); });
     }
     v.addEventListener('ended', chiudi);
     v.addEventListener('error', chiudi, true);
-    /* La dissolvenza parte circa un secondo prima della fine,
-       mentre la scena del video si sta ancora trasformando:
-       il movimento maschera la diversa inquadratura tra
-       l'ultimo fotogramma del video e la hero */
+    /* Poco prima della fine si passa all'ultimo fotogramma:
+       da quel momento video e base visiva coincidono */
     v.addEventListener('timeupdate', function () {
-      if (v.duration && v.currentTime >= v.duration - 1.05) chiudi();
+      if (v.duration && v.currentTime >= v.duration - 0.35) chiudi();
     });
-    setTimeout(chiudi, 15000);
+    setTimeout(chiudi, 21000);
+    /* Riproduzione calma ed elegante: 0,65x (durata effettiva
+       ~15s), nessun comando, nessun simbolo di play */
+    try { v.playbackRate = 0.65; } catch (e) {}
     var promessa = v.play();
     if (promessa && promessa.catch) {
       promessa.catch(function () { chiudi(); });
@@ -2128,7 +2169,7 @@
        errore nella timeline, specie su browser da PC), entro
        pochi secondi la pagina si rivela e lo scroll si sblocca,
        mai una busta chiusa che non si apre */
-    setTimeout(fineTransizione, 16000);
+    setTimeout(fineTransizione, 22000);
     if (riduciMovimento || !document.body.animate) {
       fineTransizione(); return;
     }
