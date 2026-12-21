@@ -670,13 +670,28 @@
   /* Hero serale definitiva: niente ballo, niente nomi HTML
      duplicati (sono gia' nell'immagine), SCORRI cliccabile
      esattamente sopra la pillola disegnata nell'immagine */
-  .palco .danza,.palco .poster-coppia,.palco .hero-larga,
+  .palco .danza,.palco .poster-coppia,
   .palco .hero-nomi-pc{display:none !important}
   .menu-hero .v-giu{background:transparent;border:none;
     box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
     width:220px;height:64px;padding:0;top:auto;
     bottom:max(2%,env(safe-area-inset-bottom,0px))}
   .menu-hero .v-giu .scorri-testo,.menu-hero .v-giu .scorri-freccia{opacity:0}
+  /* Il palco era tarato sul vecchio formato 756x1344 (56,25svh):
+     con hero-finale 936x2048 allargava oltre lo schermo e
+     tagliava i nomi ai lati. Larghezza giusta: 45,7svh */
+  @media (max-aspect-ratio:1/1){
+    body .hero .palco{width:min(100%,45.7svh);aspect-ratio:936/2048}
+  }
+  @media (min-aspect-ratio:1/1) and (max-width:899px){
+    body .hero .palco{width:min(100%,45.7svh);aspect-ratio:936/2048}
+  }
+  /* Su PC la hero serale si vede intera, senza tagli:
+     bande laterali nel blu notte dell'immagine */
+  @media (min-width:900px) and (min-aspect-ratio:1/1){
+    .hero .palco .hero-larga{object-fit:contain;
+      background:#0d1d3a;animation:none}
+  }
   .hero{position:relative;overflow:hidden;isolation:isolate;display:flex;
     align-items:center;justify-content:center;height:100svh;background:var(--notte)}
   /* Sfondo di riempimento: miniatura già sfocata in origine, nessun
