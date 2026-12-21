@@ -642,6 +642,7 @@
   #busta .intro-tasca{z-index:4;opacity:0;
     clip-path:inset(52% 0 0 0);-webkit-clip-path:inset(52% 0 0 0)}
   #busta .intro-carta{position:absolute;z-index:3;left:50%;top:50%;
+    opacity:0;
     width:min(66%,340px);aspect-ratio:1000/1480;
     transform:translate(-50%,6%);
     filter:drop-shadow(0 18px 30px rgba(43,32,10,.35));
@@ -2019,6 +2020,8 @@
       { duration: 950, easing: 'ease-in-out' });
     anima(tasca, [{ opacity: 0 }, { opacity: 1 }],
       { duration: 950, easing: 'ease-in-out' });
+    anima(carta, [{ opacity: 0 }, { opacity: 1 }],
+      { delay: 640, duration: 260, easing: 'ease-out' });
     /* 2) La carta sale dalla tasca: la parte bassa resta
        coperta dalla tasca stessa (stessa foto, ritagliata
        sotto la linea della bocca), come un biglietto vero */
@@ -2029,7 +2032,13 @@
         easing: 'cubic-bezier(.22,1,.36,1)' });
     salita.finished.then(function () {
       /* 3) La carta si ingrandisce verso il centro mentre la
-         busta aperta sfuma via sotto */
+         busta aperta sfuma via sotto. La carta passa sopra la
+         tasca (niente tagli sui testi) e anche la busta chiusa
+         sotto sfuma, cosi' non "si richiude" durante lo zoom */
+      carta.style.zIndex = '5';
+      var chiusa = busta.querySelector('.intro-chiusa');
+      anima(chiusa, [{ opacity: 1 }, { opacity: 0 }],
+        { delay: 150, duration: 800, easing: 'ease-in-out' });
       anima(carta,
         [{ transform: 'translate(-50%,-88%) scale(1)' },
          { transform: 'translate(-50%,-52%) scale(1.32)' }],
@@ -2037,7 +2046,7 @@
       anima(aperta, [{ opacity: 1 }, { opacity: 0 }],
         { delay: 150, duration: 800, easing: 'ease-in-out' });
       anima(tasca, [{ opacity: 1 }, { opacity: 0 }],
-        { delay: 150, duration: 800, easing: 'ease-in-out' });
+        { duration: 400, easing: 'ease-in-out' });
       /* 4) Dissolvenza unica di tutta l'intro sulla hero,
          gia' montata e pronta sotto: nessun fotogramma vuoto */
       var uscita = anima(busta,
