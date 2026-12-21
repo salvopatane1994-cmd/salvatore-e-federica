@@ -1540,6 +1540,40 @@
     .storia-alone{animation:none}
     .barra{transition:none}
   }
+
+  /* ===== Hero serale: assetto definitivo (21/12/2026, sera) =====
+     Niente strato di raccordo ai lati (creava le strisce con i
+     nomi tagliati sullo sfondo), palco a tutto schermo vero e
+     immagine in cover: sul telefono il taglio e' ~1-2% per lato,
+     i nomi (7% di margine) restano interi. La pillola SCORRI
+     visibile e' solo quella disegnata nell'immagine: il link
+     del sito le sta sopra invisibile, nella stessa posizione */
+  .hero-sfondo{display:none !important}
+  @media (max-aspect-ratio:1/1){
+    body .hero .palco{width:100%;height:100%;aspect-ratio:auto;
+      transform:none}
+  }
+  .menu-hero .v-giu{background:transparent !important;
+    border:none !important;box-shadow:none !important;
+    -webkit-backdrop-filter:none !important;backdrop-filter:none !important;
+    width:240px !important;height:64px !important;padding:0 !important;
+    flex-direction:row !important;top:auto !important;
+    bottom:max(2.4%,env(safe-area-inset-bottom,0px)) !important}
+  .menu-hero .v-giu .scorri-testo,
+  .menu-hero .v-giu .scorri-freccia{opacity:0 !important;
+    animation:none !important}
+  /* Su PC torna la pillola del sito, blu notte come quella
+     disegnata: e' lei il pulsante, in basso allo schermo */
+  @media (min-width:900px) and (min-aspect-ratio:1/1){
+    .menu-hero .v-giu{width:auto !important;height:auto !important;
+      padding:8px 16px 8px 22px !important;
+      background:rgba(10,20,40,.84) !important;
+      border:1px solid rgba(212,175,105,.85) !important;
+      box-shadow:0 12px 28px rgba(4,10,26,.4) !important;
+      bottom:14px !important}
+    .menu-hero .v-giu .scorri-testo,
+    .menu-hero .v-giu .scorri-freccia{opacity:1 !important}
+  }
 </style>
 <noscript><style>
   #busta,#velo-luce{display:none}
