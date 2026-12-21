@@ -653,6 +653,30 @@
     #busta .intro-img{object-fit:contain}
     #busta .intro-carta{width:min(30vh,300px)}
   }
+
+  /* ===== Intro video realistico (21/12/2026) =====
+     Schermata iniziale: la foto della busta chiusa a tutto
+     schermo. Al tocco parte il video di apertura (muto, inline,
+     senza comandi); a fine video dissolvenza sulla hero serale
+     definitiva, gia' caricata sotto. Mai schermi vuoti */
+  #busta .intro-poster{position:absolute;inset:0;width:100%;
+    height:100%;object-fit:cover;object-position:center 50%;z-index:1}
+  #busta #intro-video{position:absolute;inset:0;width:100%;
+    height:100%;object-fit:cover;object-position:center 50%;z-index:2;
+    background:transparent}
+  @media (min-aspect-ratio:1/1){
+    #busta .intro-poster,#busta #intro-video{object-fit:contain}
+  }
+  /* Hero serale definitiva: niente ballo, niente nomi HTML
+     duplicati (sono gia' nell'immagine), SCORRI cliccabile
+     esattamente sopra la pillola disegnata nell'immagine */
+  .palco .danza,.palco .poster-coppia,.palco .hero-larga,
+  .palco .hero-nomi-pc{display:none !important}
+  .menu-hero .v-giu{background:transparent;border:none;
+    box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+    width:220px;height:64px;padding:0;top:auto;
+    bottom:max(2%,env(safe-area-inset-bottom,0px))}
+  .menu-hero .v-giu .scorri-testo,.menu-hero .v-giu .scorri-freccia{opacity:0}
   .hero{position:relative;overflow:hidden;isolation:isolate;display:flex;
     align-items:center;justify-content:center;height:100svh;background:var(--notte)}
   /* Sfondo di riempimento: miniatura già sfocata in origine, nessun
@@ -1517,10 +1541,8 @@
 <body>
 
 <div id="busta" role="button" tabindex="0" aria-label="Tocca per aprire l'invito di Salvatore e Federica">
-  <img class="intro-img intro-chiusa" src="assets/busta-chiusa.jpg" alt="" fetchpriority="high">
-  <img class="intro-img intro-aperta" src="assets/busta-aperta.jpg" alt="" fetchpriority="high">
-  <div class="intro-carta" aria-hidden="true"><img src="assets/invito-carta.jpg" alt=""></div>
-  <img class="intro-img intro-tasca" src="assets/busta-aperta.jpg" alt="" aria-hidden="true">
+  <img class="intro-poster" src="assets/busta-chiusa.jpg" alt="" fetchpriority="high">
+  <video id="intro-video" src="assets/apertura-busta.mp4" poster="assets/busta-chiusa.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
 </div>
 <div id="velo-luce" aria-hidden="true">
   <span class="velo-caldo"></span>
@@ -1528,10 +1550,10 @@
 
 <main>
   <header class="hero" id="inizio">
-    <div class="hero-sfondo" aria-hidden="true"><img src="assets/asset-12-98206a96cd61.webp" alt=""></div>
+    <div class="hero-sfondo" aria-hidden="true"><img src="assets/hero-finale.jpg" alt=""></div>
     <h1 class="sr-only">Salvatore e Federica — 14 giugno 2027, Torre Archirafi e Acireale</h1>
     <div class="palco" id="palco">
-      <img src="assets/asset-10-c44cf633d539.jpg" fetchpriority="high"
+      <img src="assets/hero-finale.jpg" fetchpriority="high"
            alt="Salvatore e Federica, 14 giugno 2027: coppia che balla un lento al tramonto su una terrazza siciliana con ulivo, lei in abito da sposa aderente, carretto con arance, testa di Moro, lanterne, vasi in maiolica, paese ed Etna sullo sfondo.">
       <img class="poster-coppia" id="poster-coppia" src="assets/asset-10-c44cf633d539.jpg"
            fetchpriority="high" alt="" aria-hidden="true">
@@ -1942,7 +1964,7 @@
      così il movimento parte subito e non si blocca a metà */
   var assetPronti = (function () {
     var lavori = [];
-    [busta.querySelector('.intro-chiusa'), busta.querySelector('.intro-aperta'), busta.querySelector('.intro-carta img'), palco.querySelector('img'), posterCoppia
+    [busta.querySelector('.intro-poster'), palco.querySelector('img'), posterCoppia
     ].forEach(function (img) {
       if (img && img.decode) lavori.push(img.decode().catch(function () {}));
     });
@@ -2002,58 +2024,28 @@
     if (paginaRivelata || transizioneInCorso) return;
     transizioneInCorso = true;
     busta.classList.add('in-apertura');
-    var aperta = busta.querySelector('.intro-aperta');
-    var tasca = busta.querySelector('.intro-tasca');
-    var carta = busta.querySelector('.intro-carta');
-    var DOLCE = 'cubic-bezier(.45,.05,.25,1)';
-    function anima(el, quadri, opz) {
-      opz.fill = 'both';
-      if (!opz.easing) opz.easing = DOLCE;
-      var a = el.animate(quadri, opz);
-      animazioni.push(a);
-      return a;
-    }
-    /* 1) Dissolvenza morbida dalla busta chiusa alla busta
-       aperta: testi e rami d'ulivo sono dentro le immagini,
-       si trasformano senza sparire di colpo */
-    anima(aperta, [{ opacity: 0 }, { opacity: 1 }],
-      { duration: 950, easing: 'ease-in-out' });
-    anima(tasca, [{ opacity: 0 }, { opacity: 1 }],
-      { duration: 950, easing: 'ease-in-out' });
-    anima(carta, [{ opacity: 0 }, { opacity: 1 }],
-      { delay: 640, duration: 260, easing: 'ease-out' });
-    /* 2) La carta sale dalla tasca: la parte bassa resta
-       coperta dalla tasca stessa (stessa foto, ritagliata
-       sotto la linea della bocca), come un biglietto vero */
-    var salita = anima(carta,
-      [{ transform: 'translate(-50%,6%) scale(1)', offset: 0 },
-       { transform: 'translate(-50%,-97%) scale(1)', offset: 1 }],
-      { delay: 700, duration: 1250,
-        easing: 'cubic-bezier(.22,1,.36,1)' });
-    salita.finished.then(function () {
-      /* 3) La carta si ingrandisce verso il centro mentre la
-         busta aperta sfuma via sotto. La carta passa sopra la
-         tasca (niente tagli sui testi) e anche la busta chiusa
-         sotto sfuma, cosi' non "si richiude" durante lo zoom */
-      carta.style.zIndex = '5';
-      var chiusa = busta.querySelector('.intro-chiusa');
-      anima(chiusa, [{ opacity: 1 }, { opacity: 0 }],
-        { delay: 150, duration: 800, easing: 'ease-in-out' });
-      anima(carta,
-        [{ transform: 'translate(-50%,-97%) scale(1)' },
-         { transform: 'translate(-50%,-52%) scale(1.32)' }],
-        { duration: 850, easing: 'cubic-bezier(.22,1,.36,1)' });
-      anima(aperta, [{ opacity: 1 }, { opacity: 0 }],
-        { delay: 150, duration: 800, easing: 'ease-in-out' });
-      anima(tasca, [{ opacity: 1 }, { opacity: 0 }],
-        { duration: 400, easing: 'ease-in-out' });
-      /* 4) Dissolvenza unica di tutta l'intro sulla hero,
-         gia' montata e pronta sotto: nessun fotogramma vuoto */
-      var uscita = anima(busta,
+    var v = document.getElementById('intro-video');
+    if (!v) { fineTransizione(); return; }
+    var finito = false;
+    function chiudi() {
+      if (finito) return;
+      finito = true;
+      /* Dissolvenza morbida e veloce sulla hero serale,
+         gia' montata e visibile sotto l'intro */
+      var uscita = busta.animate(
         [{ opacity: 1 }, { opacity: 0 }],
-        { delay: 1050, duration: 850, easing: 'ease-in-out' });
-      uscita.finished.then(fineTransizione).catch(function () {});
-    }).catch(function () {});
+        { duration: 750, easing: 'ease-in-out', fill: 'both' });
+      animazioni.push(uscita);
+      uscita.finished.then(fineTransizione)
+        .catch(function () { fineTransizione(); });
+    }
+    v.addEventListener('ended', chiudi);
+    v.addEventListener('error', chiudi, true);
+    setTimeout(chiudi, 15000);
+    var promessa = v.play();
+    if (promessa && promessa.catch) {
+      promessa.catch(function () { chiudi(); });
+    }
   }
 
   /* Col mouse (PC) il pulsante dice «Clicca», sul telefono
@@ -2071,7 +2063,7 @@
        errore nella timeline, specie su browser da PC), entro
        pochi secondi la pagina si rivela e lo scroll si sblocca,
        mai una busta chiusa che non si apre */
-    setTimeout(fineTransizione, 9000);
+    setTimeout(fineTransizione, 16000);
     if (riduciMovimento || !document.body.animate) {
       fineTransizione(); return;
     }
