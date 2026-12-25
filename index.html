@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/woff2" href="assets/asset-01-361e06f7e6d7.woff2" crossorigin>
-<link rel="preload" as="image" href="assets/asset-02-21378d59257a.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/asset-03-38af6680c28e.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/busta-lembo.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/busta-tasca.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/asset-04-e0179e36e131.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/asset-05-a6651e81218c.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/asset-06-e4e1c2c87aa6.webp" fetchpriority="high">
@@ -75,19 +75,13 @@
      centrata con ombra morbida e sigillo oro S&F sulla punta
      del lembo, sotto nomi in calligrafia blu notte, data e
      pulsante. Molto respiro intorno a ogni elemento.
-     L'apertura, il più realistica possibile: il sigillo oro si
-     spezza lungo i bordi del lembo (la parte alta resta sul
-     lembo, il resto resta sulla busta, appena ruotato) con un
-     bagliore caldo appena accennato nella fessura, il lembo si
-     solleva in 3D e si ribalta dietro la busta mostrando la
-     fodera blu notte col filo dorato, dalla bocca superiore
-     sale una lettera pergamena con i nomi in calligrafia,
-     occlusa dal pannello frontale finché è dentro ed esce
-     intera sopra la busta, poi viene verso chi guarda, si espande
-     e si dissolve nella hero mentre la pergamena di fondo
-     svanisce nel tramonto. Niente scintille, niente particelle.
-     Transizione guidata da un'unica timeline JS (Web
-     Animations): solo transform e opacity, compositati su GPU. */
+     L'apertura segue la fisica di una busta vera: il lembo si
+     stacca col sigillo intero ancora attaccato, ruota sulla
+     piega in alto e mostra la fodera; si vede la bocca a V con
+     l'interno; l'invito illustrato si sfila, passa davanti e
+     viene verso chi guarda, finché la sua scena combacia con
+     quella della hero e diventa la hero. Solo transform e
+     opacity, un'unica timeline (Web Animations). */
   #busta{position:fixed;inset:0;z-index:80;cursor:pointer;overflow:hidden;
     background-color:#f6ecd4;
     background-image:
@@ -103,11 +97,9 @@
     will-change:opacity,transform;backface-visibility:hidden;
     touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   #busta.in-apertura{pointer-events:none;cursor:default}
-  #busta.in-apertura .lembo,
-  #busta.in-apertura .lettera,
-  #busta.in-apertura .sigillo,
-  #busta.in-apertura .sigillo-resto,
-  #busta.in-apertura .busta-palco{will-change:transform,opacity}
+  /* Mai «opacity» nel will-change del lembo: appiattirebbe il 3D
+     e a lembo aperto si vedrebbe ancora la faccia esterna */
+  #busta.in-apertura .busta-palco{will-change:transform}
   /* Apertura costruita in pagina (niente video): nessun
      rettangolo estraneo sulla pergamena e animazione a 60 fps
      con soli transform/opacity, senza decodifica video */
@@ -235,7 +227,7 @@
     border-radius:6px;overflow:hidden;
     box-shadow:0 26px 54px rgba(74,50,16,.27),
       0 6px 18px rgba(74,50,16,.18),0 1px 4px rgba(74,50,16,.16);
-    perspective:calc(min(78svw,62svh,560px) * 10);
+    perspective:calc(min(78svw,62svh,560px) * 3.2);
     animation:busta-entra .95s cubic-bezier(.22,.61,.21,1) .2s both,
       busta-galleggia 7s ease-in-out 1.6s infinite alternate}
   @keyframes busta-entra{
@@ -249,7 +241,8 @@
   /* Filo dorato lungo il bordo della busta */
   .busta-palco::after{content:"";position:absolute;inset:0;z-index:4;
     border-radius:inherit;pointer-events:none;
-    box-shadow:inset 0 0 0 1px rgba(212,175,105,.38)}
+    box-shadow:inset 0 0 0 1px rgba(212,175,105,.2)}
+  #busta.in-apertura .busta-palco::after{opacity:0;transition:opacity .4s}
   /* Riflesso ampio che attraversa il velluto blu notte ogni
      tanto: una fascia di luce morbida e larga scorre piano su
      corpo, lembo e sigillo, poi la busta torna al suo blu
@@ -272,207 +265,67 @@
   /* All'apertura il riflesso svanisce: resta solo la luce del
      triangolo che si apre */
   #busta.in-apertura .riflesso-velluto{animation:none;opacity:0}
-  .busta-palco .corpo{position:absolute;inset:0;z-index:0;border-radius:6px;
-    background:url(assets/asset-02-21378d59257a.webp) center/100% 100% no-repeat #07162c}
-  /* Durante l'apertura la lettera deve poter salire sopra il
-     bordo della busta: il palco smette di ritagliare (i singoli
-     strati portano già i loro angoli arrotondati, il riflesso
-     sul velluto è spento), prima del tocco resta tutto com'era */
+  .busta-palco .strato{position:absolute;inset:0;width:100%;height:100%;
+    max-width:none;pointer-events:none}
+  /* Interno della busta: schienale foderato, visibile dalla bocca */
+  /* 2px oltre la piega: nessun filo di pergamena fra busta e lembo */
+  .busta-palco .busta-interno{z-index:0;top:-2px;height:calc(100% + 2px)}
+  /* Lembo e invito escono dal contorno della busta */
   #busta.in-apertura .busta-palco{overflow:visible}
-  /* Ombra morbida del lembo sul corpo, lungo i due bordi diagonali:
-     dà profondità senza linee doppie; svanisce mentre il lembo sale */
-  .ombra-lembo{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;
-    will-change:opacity;backface-visibility:hidden}
-  /* Ombra della bocca della busta: una fascia morbida blu
-     notte lungo il bordo superiore del pannello frontale,
-     come l'interno in ombra da cui la lettera sta uscendo.
-     Compare mentre il lembo si ribalta e svanisce quando la
-     lettera è fuori. Niente triangoli piatti né tinte marroni:
-     la fodera vera si vede sul retro del lembo ribaltato */
-  .interno{position:absolute;left:0;right:0;top:0;height:5.5%;
-    z-index:5;opacity:0;pointer-events:none;
-    border-radius:6px 6px 0 0;
-    will-change:opacity;backface-visibility:hidden;
-    background:linear-gradient(180deg,rgba(4,10,24,.74) 0%,
-      rgba(4,10,24,.4) 46%,rgba(4,10,24,0) 100%)}
-  /* Fessura luminosa lungo entrambi i bordi diagonali del lembo:
-     la prima luce che filtra dall'apertura, accesa su tutta la
-     lunghezza dei due lati del triangolo, non dal centro */
-  .fessura{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;
-    will-change:opacity;backface-visibility:hidden;
-    clip-path:polygon(0 35.2%,50% 56.3%,100% 35.2%,100% 38%,50% 59.1%,0 38%);
-    background:linear-gradient(180deg,
-      rgba(255,196,102,.9) 36%,rgba(255,226,164,.98) 47%,
-      rgba(255,248,220,1) 58%)}
-  /* La lettera dentro la busta: cartoncino pergamena orizzontale,
-     come un vero invito in una busta orizzontale. Prima del tocco
-     è del tutto nascosta dietro il pannello frontale e il lembo;
-     salendo, il pannello la occlude sotto il bordo dritto della
-     bocca finché è dentro, poi emerge intera sopra la busta con
-     la sua ombra morbida sulla
-     pergamena. Testi in cqw della lettera stessa, così restano
-     proporzionati anche quando la lettera si espande a tutto
-     schermo verso la hero */
-  .lettera{position:absolute;left:10%;top:9%;width:80%;z-index:1;
-    aspect-ratio:1.42;container-type:inline-size;pointer-events:none;
-    will-change:transform;backface-visibility:hidden}
-  .lettera-ombra{position:absolute;inset:-7% -5%;opacity:0;
-    pointer-events:none;
-    background:radial-gradient(52% 52% at 50% 56%,
-      rgba(74,50,16,.42) 0%,rgba(74,50,16,.18) 55%,
-      rgba(74,50,16,0) 74%)}
-  .lettera-carta{position:absolute;inset:0;border-radius:4px;
-    overflow:hidden;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;text-align:center;
-    padding:6% 7%;
-    background:
-      linear-gradient(180deg,rgba(255,252,240,.55),
-        rgba(255,252,240,0) 34%,rgba(176,132,66,.14) 100%),
-      url(assets/asset-05-a6651e81218c.webp) center/cover no-repeat #f6ecd4;
-    box-shadow:inset 0 0 0 1px rgba(150,105,45,.4),
-      inset 0 0 42px rgba(150,105,45,.2)}
-  /* Doppio filo dorato stampato sul cartoncino, come la cornice
-     della pagina di apertura */
-  .lettera-carta::before,.lettera-carta::after{content:"";
-    position:absolute;pointer-events:none;
-    border:1px solid rgba(168,124,58,.55)}
-  .lettera-carta::before{inset:3.4%}
-  .lettera-carta::after{inset:5.2%;border-color:rgba(168,124,58,.3)}
-  /* Sulla lettera solo nomi e data, pulita come un vero invito
-     estratto dalla busta: la frase resta solo sopra la busta */
-  .lettera-testi{display:flex;flex-direction:column;align-items:center;
-    will-change:opacity}
-  .lettera-nomi{font-family:var(--script);color:#16264a;
-    font-size:14.6cqw;line-height:1.2;white-space:nowrap;
-    transform:skewX(5deg)}
-  .lettera-nomi .e{display:inline-block;transform:skewX(-5deg);
-    font-family:var(--serif);font-style:italic;font-weight:500;
-    font-size:.5em;padding:0 .14em;vertical-align:.08em}
-  .lettera-data{font-family:var(--sans);font-weight:400;
-    font-size:5cqw;letter-spacing:.42em;padding-left:.42em;
-    color:#22355c;margin-top:4.2cqw;white-space:nowrap}
-  /* Velo d'ombra sulla lettera finché è dentro la tasca: si
-     dissolve mentre emerge alla luce */
-  .lettera-luce{position:absolute;inset:0;opacity:.55;
-    pointer-events:none;
-    background:linear-gradient(180deg,rgba(10,20,40,.5),
-      rgba(10,20,40,.18) 55%,rgba(10,20,40,.34))}
-  /* Tasca della busta: il pannello frontale intero, sopra la
-     lettera. Come in una vera busta, la lettera è occlusa
-     sotto il bordo dritto superiore (la bocca) finché è
-     dentro, e i nomi compaiono solo salendo sopra quel bordo:
-     niente tagli a V sulla carta. Da chiusa il pannello è
-     interamente sotto il lembo nella zona alta, quindi la
-     busta chiusa resta identica a prima */
-  .tasca{position:absolute;inset:0;z-index:2;border-radius:6px;
-    pointer-events:none;
-    background:url(assets/asset-02-21378d59257a.webp) center/100% 100% no-repeat #07162c}
-  /* Bagliore caldo appena accennato sotto il sigillo nell'istante
-     in cui la ceralacca si spezza: breve, poi sparisce. Non è un
-     alone attorno al timbro, è la luce nella fessura che si apre */
-  .bagliore-sigillo{position:absolute;left:50%;top:57.7%;z-index:5;
-    width:36cqw;height:32cqw;opacity:0;pointer-events:none;
-    transform:translate(-50%,-50%);border-radius:50%;
-    will-change:opacity;backface-visibility:hidden;
-    background:radial-gradient(circle,
-      rgba(255,224,164,.85) 0%,rgba(242,184,96,.38) 42%,
-      rgba(242,184,96,0) 70%)}
-  /* Resto del sigillo che resta sulla busta quando la ceralacca
-     si spezza lungo i bordi del lembo: stessa immagine, ritagliata
-     sotto la linea a V che attraversa il sigillo. Prima del tocco,
-     con la parte alta sul lembo, ricompone il sigillo intero
-     senza cuciture (i ritagli si sovrappongono appena) */
-  .sigillo-resto{position:absolute;left:50%;top:57.7%;z-index:6;
-    width:24cqw;height:auto;transform:translate(-50%,-50%);
-    pointer-events:none;will-change:transform;
-    backface-visibility:hidden;
-    clip-path:polygon(0 33%,10% 35.5%,20% 39%,30% 42.5%,40% 46%,
-      50% 49.5%,60% 46%,70% 42.5%,80% 39%,90% 35.5%,100% 33%,
-      100% 100%,0 100%);
-    /* Stesso ingresso e stesso respiro della parte sul lembo:
-       le due metà restano allineate al pixel finché è intero */
-    animation:sigillo-forma 1s cubic-bezier(.22,.61,.21,1) .45s both,
-      sigillo-respira 5.2s ease-in-out 2.2s infinite alternate}
-  /* Lembo a due facce, incernierato sul bordo superiore:
-     ruotando verso chi guarda supera la posizione di taglio
-     senza fermarsi e si ribalta dietro la busta (circa 168°),
-     mostrando la fodera. Mai una linea nera di taglio ferma
-     sulla lettera: la lettera sale solo a lembo già ribaltato
-     e, a ribaltamento avvenuto, la timeline porta il lembo
-     dietro la lettera. Il contenitore è alto quanto il lembo
-     (58,2% della busta, punta al 57,7%); le percentuali dei
-     ritagli sono riferite a questa scatola */
+  /* Ombra di lembo e sigillo sulla tasca: si allarga e svanisce
+     mentre il lembo si solleva. Il riquadro la tiene dentro la
+     busta */
+  .ombra-riquadro{position:absolute;inset:0;z-index:3;overflow:hidden;
+    border-radius:6px;pointer-events:none}
+  .ombra-lembo{transform-origin:50% 0;will-change:transform,opacity;
+    backface-visibility:hidden}
+  /* Penombra sull'interno finché il lembo lo copre */
+  .interno-ombra{position:absolute;inset:0;z-index:0;border-radius:6px;
+    background:#030812;opacity:.8;pointer-events:none;will-change:opacity}
+  /* Invito illustrato: sta tutto dentro la busta (alto il 93% di
+     questa), dietro la tasca. È impaginato grande e rimpicciolito
+     con lo scale, così ingrandendosi resta nitido. Le misure le
+     fissa la timeline */
+  .invito{position:absolute;left:50%;top:0;z-index:1;
+    width:440px;aspect-ratio:928/1360;margin-left:-220px;
+    transform-origin:0 0;visibility:hidden;pointer-events:none;
+    backface-visibility:hidden}
+  .invito img{position:absolute;inset:0;width:100%;height:100%;
+    max-width:none;backface-visibility:hidden}
+  .invito-ombra{position:absolute;inset:-5% -8% -9%;opacity:0;
+    background:radial-gradient(closest-side,rgba(20,14,6,.62) 0%,
+      rgba(20,14,6,.5) 62%,rgba(20,14,6,.16) 86%,transparent 100%)}
+  .invito-scena{opacity:0}
+  /* Tasca frontale con la bocca a V: copre l'invito finché è dentro */
+  .busta-tasca{z-index:2}
+  /* Lembo a due facce, incernierato sulla piega superiore. Alto il
+     58,2% della busta, punta al 57,7%. Fronte: velluto e sigillo
+     intero. Retro: fodera, col rovescio liscio della ceralacca che
+     sporge oltre la punta */
   .lembo{position:absolute;left:0;top:0;width:100%;height:58.2%;
     z-index:7;transform-origin:50% 0;transform-style:preserve-3d;
-    will-change:transform;
-    --lembo-clip:polygon(0 0,100% 0,100% 62.2%,97.9% 64.1%,
-      93.6% 68.2%,89.4% 71.3%,85.1% 74.2%,80.8% 77.5%,76.6% 80.6%,
-      72.3% 83.5%,68.1% 86.6%,63.8% 89.3%,50% 99.7%,36.2% 89.3%,
-      31.9% 86.6%,27.7% 83.5%,23.4% 80.6%,19.2% 77.5%,14.9% 74.2%,
-      10.6% 71.3%,6.4% 68.2%,2.1% 64.1%,0 62.2%);
-    --lembo-retro-clip:polygon(0 100%,100% 100%,100% 37.8%,
-      97.9% 35.9%,93.6% 31.8%,89.4% 28.7%,85.1% 25.8%,80.8% 22.5%,
-      76.6% 19.4%,72.3% 16.5%,68.1% 13.4%,63.8% 10.7%,50% 0.3%,
-      36.2% 10.7%,31.9% 13.4%,27.7% 16.5%,23.4% 19.4%,19.2% 22.5%,
-      14.9% 25.8%,10.6% 28.7%,6.4% 31.8%,2.1% 35.9%,0 37.8%)}
-  /* Faccia esterna del lembo: velluto, ombreggiatura e metà
-     sigillo. Sparisce da sola oltre i 90°, quando il lembo
-     mostra la fodera */
-  .lembo-fronte{position:absolute;inset:0;transform:translateZ(1px);
+    -webkit-transform-style:preserve-3d;will-change:transform}
+  .lembo-fronte,.lembo-retro{position:absolute;inset:0;
     -webkit-backface-visibility:hidden;backface-visibility:hidden}
-  .lembo-superficie{position:absolute;inset:0;border-radius:6px;
-    clip-path:var(--lembo-clip);
-    /* L'immagine del lembo è l'intera busta: nella scatola del
-       solo lembo va mostrata la sua porzione alta, senza
-       schiacciarla */
-    background:url(assets/asset-03-38af6680c28e.webp) center top/100% 171.8% no-repeat #081a34}
-  /* Ombreggiatura del lembo mentre ruota verso chi guarda: la
-     superficie perde luce verso la punta e il bordo dorato
-     resta il filo luminoso. Solo opacity, sopra la superficie
-     e sotto il sigillo */
-  .lembo-luce{position:absolute;inset:0;opacity:0;
-    pointer-events:none;will-change:opacity;
-    backface-visibility:hidden;
-    clip-path:var(--lembo-clip);
-    background:linear-gradient(180deg,rgba(255,226,170,.16) 0%,
-      rgba(6,12,28,.06) 38%,rgba(4,8,20,.5) 100%)}
-  /* Fodera interna del lembo, visibile solo a lembo ribaltato:
-     blu notte appena più chiaro del velluto, in ombra verso
-     la cerniera, con un riflesso morbido e il filo dorato sul
-     bordo (il fondo dorato resta visibile come cornice perché
-     la fodera è ritagliata appena più piccola). Il ritaglio è
-     specchiato in verticale: la rotazione di 180° della faccia
-     lo riporta con la punta in basso, come la faccia esterna */
-  .lembo-retro{position:absolute;inset:0;border-radius:6px;
-    transform:rotateX(180deg) translateZ(1px);
-    -webkit-backface-visibility:hidden;backface-visibility:hidden;
-    clip-path:var(--lembo-retro-clip);
-    background:linear-gradient(180deg,#d8b878 0%,#a37f3e 55%,#7d5f2c 100%)}
-  .lembo-retro::before{content:"";position:absolute;inset:0;
-    clip-path:var(--lembo-retro-clip);
-    transform:scale(.962,.938);transform-origin:50% 100%;
-    background:
-      linear-gradient(115deg,transparent 30%,
-        rgba(255,226,170,.1) 48%,transparent 66%),
-      radial-gradient(90% 70% at 50% 16%,
-        rgba(255,214,150,.15) 0%,rgba(255,214,150,0) 60%),
-      linear-gradient(180deg,#1e335c 0%,#15284c 42%,
-        #0d1c38 78%,#08142a 100%)}
-  /* Sigillo oro S&F sulla punta del lembo, centrato sull'asse:
-     monogramma diagonale dentro la cornice a rami d'ulivo,
-     limoni e zagara. Pulito, senza alone né bagliore attorno:
-     entra piano, respira appena e ogni tanto un luccichio lo
-     attraversa, come ceralacca appena colata. Niente scintille.
-     La punta del lembo è al 99,1% della sua scatola */
+  .lembo-fronte{transform:translateZ(.5px)}
+  .lembo-retro{transform:rotateX(180deg) translateZ(.5px)}
+  .lembo-superficie,.lembo-fodera{position:absolute;inset:0;
+    width:100%;height:100%;max-width:none}
+  /* Luce sul lembo: stessa sagoma, solo opacity */
+  .lembo-buio{position:absolute;inset:0;opacity:0;background:#02060f;
+    -webkit-mask:url(assets/busta-lembo.webp) 0 0/100% 100% no-repeat;
+    mask:url(assets/busta-lembo.webp) 0 0/100% 100% no-repeat;
+    will-change:opacity}
+  .lembo-retro .lembo-buio{
+    -webkit-mask-image:url(assets/busta-lembo-retro.webp);
+    mask-image:url(assets/busta-lembo-retro.webp)}
+  .sigillo-dietro{position:absolute;left:50%;top:.9%;width:24cqw;
+    height:auto;max-width:none;transform:translate(-50%,-50%)}
+  /* Sigillo oro S&F sulla punta del lembo: intero, resta attaccato
+     al lembo e gira con lui */
   .lembo .sigillo{position:absolute;left:50%;top:99.1%;
-    width:24cqw;height:auto;transform:translate(-50%,-50%);
-    will-change:transform;backface-visibility:hidden;
-    /* Solo la parte sopra i bordi del lembo, con la frattura
-       frastagliata complementare al resto: è quella che resta
-       attaccata al lembo quando la ceralacca si spezza */
-    clip-path:polygon(0 0,100% 0,100% 35.5%,90% 38%,80% 41.5%,
-      70% 45%,60% 48.5%,50% 52%,40% 48.5%,30% 45%,20% 41.5%,
-      10% 38%,0 35.5%);
+    width:24cqw;height:auto;max-width:none;
+    transform:translate(-50%,-50%);
     animation:sigillo-forma 1s cubic-bezier(.22,.61,.21,1) .45s both,
       sigillo-respira 5.2s ease-in-out 2.2s infinite alternate}
   @keyframes sigillo-forma{
@@ -573,7 +426,6 @@
   #busta.in-apertura .invitati-testo,
   #busta.in-apertura .invitati .ornamento,
   #busta.in-apertura .lembo .sigillo,
-  #busta.in-apertura .sigillo-resto,
   #busta.in-apertura .busta-nomi,
   #busta.in-apertura .busta-data{animation:none}
   /* Da PC, con finestre larghe e basse (portatili, browser non
@@ -584,7 +436,7 @@
   @media (min-aspect-ratio:1/1){
     .busta-scena{padding:6svh 20px 4svh}
     .busta-palco{width:min(78svw,56svh,560px);
-      perspective:calc(min(78svw,56svh,560px) * 10)}
+      perspective:calc(min(78svw,56svh,560px) * 3.2)}
     .tocca{margin-top:18px}
   }
   /* Schermi bassi e larghi: la composizione si compatta senza
@@ -597,25 +449,11 @@
     .cornice::before{inset:8px}
     .cornice::after{inset:11px}
   }
-  /* Palco finale della lettera: quando è uscita dalla busta, la
-     lettera passa su questo livello a tutto schermo (sopra la
-     pagina di apertura) e da lì viene verso chi guarda,
-     espandendosi e dissolvendosi nella hero, mentre sotto la
-     pergamena svanisce nel tramonto. Il velo caldo è una luce
-     ambrata appena accennata che raccorda pergamena e hero
-     durante la dissolvenza, senza bagliori né scintille */
+  /* Palco finale: uscito dalla busta, l'invito passa su questo
+     livello a tutto schermo e da lì si avvicina fino alla hero */
   #velo-luce{position:fixed;inset:0;z-index:85;pointer-events:none;
     overflow:hidden}
-  .velo-caldo{position:absolute;inset:0;z-index:2;opacity:0;
-    pointer-events:none;will-change:opacity;
-    backface-visibility:hidden;
-    background:radial-gradient(120% 90% at 50% 46%,
-      rgba(255,226,170,.34) 0%,rgba(244,196,116,.2) 46%,
-      rgba(232,164,84,.3) 100%)}
-  /* La lettera sul palco finale: posizione e misura le fissa la
-     timeline al pixel dalla sua posizione sulla busta, così il
-     passaggio non si vede */
-  #velo-luce .lettera{position:fixed;z-index:1}
+  #velo-luce .invito{position:absolute;left:0;top:0;margin:0}
 
   main{position:relative;z-index:1}
 
@@ -1456,7 +1294,7 @@
     .invitati,.invitati-testo,.invitati .ornamento,
     .alone-busta,.busta-palco,.busta-involucro::after,.sotto-busta,
     .busta-nomi,.busta-data,
-    .lembo .sigillo,.sigillo-resto,.luccichio-sigillo{animation:none}
+    .lembo .sigillo,.luccichio-sigillo{animation:none}
     .danza{display:none}
     .hero-larga{animation:none}
     html.aperto .v-giu,html.aperto .scorri-freccia,
@@ -1510,36 +1348,27 @@
     <div class="spazio spazio-alto"></div>
     <div class="busta-involucro">
     <div class="busta-palco">
-      <div class="corpo"></div>
-      <svg class="ombra-lembo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <polyline points="0,36.6 50,57.7 100,36.6" fill="none"
-          stroke="rgba(2,6,16,.10)" stroke-width="14" vector-effect="non-scaling-stroke"/>
-        <polyline points="0,36.6 50,57.7 100,36.6" fill="none"
-          stroke="rgba(2,6,16,.14)" stroke-width="5" vector-effect="non-scaling-stroke"/>
-      </svg>
-      <div class="interno"></div>
-      <div class="fessura"></div>
-      <div class="lettera">
-        <span class="lettera-ombra"></span>
-        <div class="lettera-carta">
-          <div class="lettera-testi">
-            <span class="lettera-nomi">Salvatore <span class="e">&amp;</span> Federica</span>
-            <span class="lettera-data">14 . 06 . 2027</span>
-          </div>
-          <span class="lettera-luce"></span>
-        </div>
+      <img class="strato busta-interno" src="assets/busta-interno.webp" alt="">
+      <span class="interno-ombra"></span>
+      <div class="invito">
+        <span class="invito-ombra"></span>
+        <img class="invito-scena" src="assets/busta-scena.webp" alt="">
+        <img class="invito-carta" src="assets/busta-invito.webp" alt="">
       </div>
-      <div class="tasca"></div>
-      <span class="bagliore-sigillo"></span>
-      <img class="sigillo-resto" src="assets/asset-04-e0179e36e131.webp" alt="">
+      <img class="strato busta-tasca" src="assets/busta-tasca.webp" alt="" fetchpriority="high">
+      <div class="ombra-riquadro"><img class="strato ombra-lembo" src="assets/busta-ombra-lembo.webp" alt=""></div>
       <div class="lembo">
+        <div class="lembo-retro">
+          <img class="sigillo-dietro" src="assets/busta-sigillo-retro.webp" alt="">
+          <img class="lembo-fodera" src="assets/busta-lembo-retro.webp" alt="">
+          <span class="lembo-buio"></span>
+        </div>
         <div class="lembo-fronte">
-          <div class="lembo-superficie"></div>
-          <span class="lembo-luce"></span>
+          <img class="lembo-superficie" src="assets/busta-lembo.webp" alt="" fetchpriority="high">
+          <span class="lembo-buio"></span>
           <img class="sigillo" src="assets/asset-04-e0179e36e131.webp" alt="" fetchpriority="high">
           <span class="luccichio-sigillo"></span>
         </div>
-        <div class="lembo-retro"></div>
       </div>
       <span class="riflesso-velluto"></span>
     </div>
@@ -1553,7 +1382,6 @@
   </div>
 </div>
 <div id="velo-luce" aria-hidden="true">
-  <span class="velo-caldo"></span>
 </div>
 
 <main>
@@ -1849,18 +1677,15 @@
   var busta = document.getElementById('busta');
   var palco = document.getElementById('palco');
   var veloLuce = document.getElementById('velo-luce');
-  var veloCaldo = veloLuce.querySelector('.velo-caldo');
   var lembo = busta.querySelector('.lembo');
-  var lemboLuce = busta.querySelector('.lembo-luce');
+  var buioFronte = busta.querySelector('.lembo-fronte .lembo-buio');
+  var buioRetro = busta.querySelector('.lembo-retro .lembo-buio');
   var ombraLembo = busta.querySelector('.ombra-lembo');
-  var interno = busta.querySelector('.interno');
-  var fessura = busta.querySelector('.fessura');
-  var lettera = busta.querySelector('.lettera');
-  var letteraOmbra = busta.querySelector('.lettera-ombra');
-  var letteraLuce = busta.querySelector('.lettera-luce');
-  var letteraTesti = busta.querySelector('.lettera-testi');
-  var baglioreSigillo = busta.querySelector('.bagliore-sigillo');
-  var sigilloResto = busta.querySelector('.sigillo-resto');
+  var internoOmbra = busta.querySelector('.interno-ombra');
+  var invito = busta.querySelector('.invito');
+  var invitoOmbra = busta.querySelector('.invito-ombra');
+  var invitoCarta = busta.querySelector('.invito-carta');
+  var invitoScena = busta.querySelector('.invito-scena');
   var tocca = busta.querySelector('.tocca');
   var cornice = busta.querySelector('.cornice');
   var alone = busta.querySelector('.alone-busta');
@@ -1936,15 +1761,10 @@
      così il movimento parte subito e non si blocca a metà */
   var assetPronti = (function () {
     var lavori = [];
-    [busta.querySelector('.sigillo'), palco.querySelector('img'), posterCoppia
-    ].forEach(function (img) {
+    Array.prototype.slice.call(busta.querySelectorAll('.busta-palco img'))
+      .concat([palco.querySelector('img'), posterCoppia,
+        palco.querySelector('.hero-larga')]).forEach(function (img) {
       if (img && img.decode) lavori.push(img.decode().catch(function () {}));
-    });
-    ['assets/asset-02-21378d59257a.webp', 'assets/asset-03-38af6680c28e.webp'
-    ].forEach(function (src) {
-      var carta = new Image();
-      carta.src = src;
-      if (carta.decode) lavori.push(carta.decode().catch(function () {}));
     });
     if (document.fonts && document.fonts.ready) {
       lavori.push(document.fonts.ready.catch(function () {}));
@@ -1957,7 +1777,7 @@
 
   /* Stato finale, applicato una sola volta a transizione completata.
      La pagina si apre sulla hero e lo scroll si sblocca verso le
-     sezioni. Pagina di apertura e palco della lettera vengono
+     sezioni. Pagina di apertura e palco dell'invito vengono
      rimossi del tutto: restano solo hero e video, senza livelli
      a tutto schermo da comporre a ogni fotogramma mentre la
      coppia balla. */
@@ -1977,243 +1797,207 @@
     avviaDanza();
   }
 
-  /* Apertura realistica in due tempi, circa 5 secondi in tutto.
-     Primo tempo, un'unica timeline con lo stesso istante di
-     partenza: la ceralacca si spezza lungo i bordi del lembo con
-     un bagliore caldo appena accennato nella fessura, il lembo si
-     solleva in 3D e si ribalta dietro la busta mostrando la
-     fodera (mai fermo di taglio sulla lettera), poi dalla bocca
-     superiore sale la lettera pergamena con i nomi, occlusa dal
-     pannello frontale finché è dentro ed esce intera sopra la
-     busta, con una lieve inclinazione da cartoncino sfilato a
-     mano che si raddrizza. Secondo tempo:
-     la lettera passa sul palco a tutto schermo senza salti,
-     viene verso chi guarda espandendosi e si dissolve nella
-     hero, mentre la busta scende e svanisce, la pergamena di
-     fondo si dissolve nel tramonto e la coppia comincia a
-     danzare. Solo transform e opacity, compositati su GPU. */
-  function avviaTransizione() {
-    /* Niente piu' video: il suo fondo rettangolare, diverso dalla
-       pergamena, creava il contorno grigio a quadrato e la sua
-       decodifica a 24 fps rendeva l'ingresso a scatti sul telefono.
-       L'apertura in pagina usa solo transform/opacity sulla GPU:
-       fluida e senza nessun rettangolo */
-    avviaTransizioneClassica();
+  /* Apertura realistica, circa 6 secondi, su un'unica timeline:
+     1) la busta cede appena sotto il dito, il lembo tira e si
+        stacca, col sigillo intero attaccato alla punta;
+     2) ruota sulla piega, mostra la fodera e si posa dietro;
+     3) l'invito si sfila dalla bocca a V, coperto dalla tasca
+        finché è dentro;
+     4) appena è libero passa davanti e si avvicina: gli sposi
+        dipinti sull'invito arrivano esattamente sopra quelli
+        della hero, la carta si dissolve e resta la hero. */
+
+  /* Dove stanno gli sposi, in frazione dell'immagine: centro e
+     altezza. Servono a far combaciare le due scene */
+  var SPOSI_INVITO = { x: 0.541, y: 0.450, h: 0.216 };
+  var SPOSI_TEL = { x: 0.524, y: 0.738, h: 0.257 };
+  var SPOSI_PC = { x: 0.489, y: 0.662, h: 0.474 };
+  function sposiHero() {
+    var w = palco.offsetWidth, h = palco.offsetHeight;
+    var sx = palco.offsetLeft, sy = palco.offsetTop;
+    var larga = palco.querySelector('.hero-larga');
+    if (getComputedStyle(larga).display === 'none') {
+      return { x: sx + w * SPOSI_TEL.x, y: sy + h * SPOSI_TEL.y,
+        h: h * SPOSI_TEL.h };
+    }
+    /* object-fit:cover con object-position 50% 70% */
+    var k = Math.max(w / 1920, h / 1080);
+    return { x: sx + (w - 1920 * k) * 0.5 + 1920 * k * SPOSI_PC.x,
+      y: sy + (h - 1080 * k) * 0.7 + 1080 * k * SPOSI_PC.y,
+      h: 1080 * k * SPOSI_PC.h };
   }
 
-  function avviaTransizioneClassica() {
+  function avviaTransizione() {
     if (paginaRivelata || transizioneInCorso) return;
     transizioneInCorso = true;
+    var stilePalco = getComputedStyle(bustaPalco);
+    var opacitaPalco = stilePalco.opacity;
+    var trasformaPalco = stilePalco.transform;
+    var opacitaAlone = getComputedStyle(alone).opacity;
     busta.classList.add('in-apertura');
-    var rett = bustaPalco.getBoundingClientRect();
-    var salita = Math.round(rett.height * 0.837);
-    var DOLCE = 'cubic-bezier(.45,.05,.25,1)';
+    /* Stesso istante di partenza per tutti gli strati */
     var partenza = document.timeline.currentTime;
     function anima(elemento, quadri, opzioni) {
       opzioni.fill = 'both';
-      if (!opzioni.easing) opzioni.easing = DOLCE;
+      if (!opzioni.easing) opzioni.easing = 'ease-in-out';
       var a = elemento.animate(quadri, opzioni);
       a.startTime = partenza;
       animazioni.push(a);
       return a;
     }
-    anima(tocca,
-      [{ opacity: 0.95 }, { opacity: 0 }],
-      { delay: 80, duration: 700, easing: 'ease-in-out' });
-    /* Se il tocco arriva durante l'ingresso, la busta si assesta
-       dolcemente allo stato finale (piena opacità, niente
-       galleggiamento) e poi la camera avanza appena per tutta
-       l'apertura; il sigillo torna pieno */
-    var stilePalco = getComputedStyle(bustaPalco);
-    anima(bustaPalco,
-      [{ opacity: stilePalco.opacity, transform: stilePalco.transform,
-         offset: 0 },
-       { opacity: 1, transform: 'translateY(0px) scale(1)', offset: 0.14 },
-       { opacity: 1, transform: 'translateY(0px) scale(1.028)', offset: 1 }],
-      { duration: 3200, easing: 'cubic-bezier(.4,.05,.25,1)' });
-    /* 1) La ceralacca si spezza: le due metà si sollevano appena
-       verso chi guarda, come staccate dalla punta del lembo, con
-       un bagliore caldo breve nella fessura e la prima luce lungo
-       i bordi diagonali. Poi la metà alta resta sul lembo e il
-       resto si assesta, appena ruotato, sulla busta */
-    var opacitaSigillo = getComputedStyle(sigillo).opacity;
-    anima(sigillo,
-      [{ opacity: opacitaSigillo,
-         transform: 'translate(-50%,-50%) scale(1)', offset: 0 },
-       { opacity: 1,
-         transform: 'translate(-50%,-53%) scale(1.045) rotate(-1.2deg)',
-         offset: 0.55 },
-       { opacity: 1,
-         transform: 'translate(-50%,-50%) scale(1)', offset: 1 }],
-      { delay: 100, duration: 850, easing: 'cubic-bezier(.4,.05,.25,1)' });
-    anima(sigilloResto,
-      [{ opacity: opacitaSigillo,
-         transform: 'translate(-50%,-50%) scale(1)', offset: 0 },
-       { opacity: 1,
-         transform: 'translate(-50%,-51%) scale(1.035) rotate(1deg)',
-         offset: 0.55 },
-       { opacity: 1,
-         transform: 'translate(-50%,-47.2%) scale(1) rotate(2.1deg)',
-         offset: 1 }],
-      { delay: 100, duration: 850, easing: 'cubic-bezier(.4,.05,.25,1)' });
-    anima(baglioreSigillo,
-      [{ opacity: 0, offset: 0 },
-       { opacity: 0.38, offset: 0.38 },
-       { opacity: 0, offset: 1 }],
-      { delay: 180, duration: 800, easing: 'ease-out' });
-    anima(fessura,
-      [{ opacity: 0, offset: 0 },
-       { opacity: 0.42, offset: 0.3 },
-       { opacity: 0.12, offset: 0.7 },
-       { opacity: 0, offset: 1 }],
-      { delay: 220, duration: 1150, easing: 'ease-out' });
-    /* Titolo, nomi, data e cornice siciliana svaniscono piano e
-       si allontanano appena, mentre il sigillo si spezza: niente
-       sparizione di colpo, resta la busta sulla pergamena.
-       L'alone parte dalla sua opacità vera, senza schiarire */
+
+    /* Testi e cornice si ritirano piano */
+    anima(tocca, [{ opacity: 0.95 }, { opacity: 0 }],
+      { delay: 60, duration: 500 });
     anima(invitati,
       [{ opacity: 1, transform: 'translateY(0px)' },
        { opacity: 0, transform: 'translateY(-12px)' }],
-      { delay: 180, duration: 1150, easing: 'ease-in-out' });
+      { delay: 150, duration: 900 });
     anima(sottoBusta,
       [{ opacity: 1, transform: 'translateY(0px)' },
        { opacity: 0, transform: 'translateY(12px)' }],
-      { delay: 180, duration: 1150, easing: 'ease-in-out' });
-    anima(cornice,
-      [{ opacity: 1, transform: 'scale(1)' },
-       { opacity: 0, transform: 'scale(1.018)' }],
-      { delay: 260, duration: 1250, easing: 'ease-in-out' });
-    if (alone) anima(alone,
-      [{ opacity: getComputedStyle(alone).opacity }, { opacity: 0 }],
-      { delay: 260, duration: 1250, easing: 'ease-in-out' });
-    /* 2) Il lembo si solleva in 3D incernierato in alto: stacco
-       lento dalla ceralacca, passaggio di taglio senza sosta,
-       ribaltamento dietro la busta con la fodera blu notte in
-       vista e piccolo assestamento come carta rigida. La faccia
-       esterna perde luce verso la punta finché è visibile,
-       l'ombra sul corpo svanisce e compare l'ombra della bocca
-       superiore, che resta finché la lettera è fuori */
+      { delay: 150, duration: 900 });
+    anima(cornice, [{ opacity: 1 }, { opacity: 0.35 }],
+      { delay: 300, duration: 1400 });
+    anima(alone, [{ opacity: opacitaAlone }, { opacity: 0.3 }],
+      { delay: 300, duration: 1400 });
+
+    /* La busta cede sotto il dito, poi scende quel tanto che serve
+       perché lembo aperto e invito stiano dentro lo schermo */
+    var largo = bustaPalco.offsetWidth, alto = bustaPalco.offsetHeight;
+    var altoSchermo = window.innerHeight;
+    var cima = involucro.getBoundingClientRect().top;
+    var discesa = Math.max(0, Math.min(alto * 0.86 + 14 - cima,
+      altoSchermo - 20 - cima - alto));
+    anima(bustaPalco,
+      [{ opacity: opacitaPalco, transform: trasformaPalco, offset: 0 },
+       { opacity: 1, transform: 'translateY(0px) scale(.985)',
+         offset: 0.09, easing: 'ease-out' },
+       { opacity: 1, transform: 'translateY(0px) scale(1)', offset: 0.2 },
+       { opacity: 1, transform: 'translateY(0px) scale(1)', offset: 1 }],
+      { duration: 2000 });
+    anima(involucro,
+      [{ transform: 'translateY(0px)' },
+       { transform: 'translateY(' + discesa + 'px)' }],
+      { delay: 450, duration: 1500, easing: 'cubic-bezier(.45,.05,.3,1)' });
+
+    /* Il lembo: tira contro la ceralacca, si stacca, passa il
+       taglio senza fermarsi e si posa con un piccolo rimbalzo */
+    var LEMBO = 420, GIRO = 1750;
     anima(lembo,
-      [{ transform: 'rotateX(0deg)', offset: 0 },
-       { transform: 'rotateX(34deg)', offset: 0.34 },
-       { transform: 'rotateX(92deg)', offset: 0.62 },
-       { transform: 'rotateX(160deg)', offset: 0.88 },
-       { transform: 'rotateX(172deg)', offset: 0.96 },
-       { transform: 'rotateX(168deg)', offset: 1 }],
-      { delay: 480, duration: 1500, easing: 'cubic-bezier(.48,.04,.24,1)' });
-    /* A lembo ormai ribaltato dietro la cerniera (oltre i 120°,
-       fodera già in vista sopra la busta e lettera ancora
-       dentro), il lembo passa dietro la lettera: da lì in poi
-       la lettera sale davanti alla fodera, come nella realtà.
-       Lo scambio è invisibile perché in quel momento lembo e
-       lettera non si sovrappongono */
-    setTimeout(function () { lembo.style.zIndex = '0'; }, 1480);
-    anima(lemboLuce,
-      [{ opacity: 0 }, { opacity: 0.9 }],
-      { delay: 480, duration: 1050, easing: 'ease-out' });
+      [{ transform: 'rotateX(0deg)', offset: 0,
+         easing: 'cubic-bezier(.4,0,.7,.6)' },
+       { transform: 'rotateX(6deg)', offset: 0.14,
+         easing: 'cubic-bezier(.45,.12,.4,1)' },
+       { transform: 'rotateX(180deg)', offset: 0.84, easing: 'ease-out' },
+       { transform: 'rotateX(174.5deg)', offset: 0.92,
+         easing: 'ease-in-out' },
+       { transform: 'rotateX(178.5deg)', offset: 1 }],
+      { delay: LEMBO, duration: GIRO, easing: 'linear' });
+    /* Luce: il fronte si scurisce inclinandosi, la fodera esce
+       dall'ombra mentre si distende */
+    anima(buioFronte,
+      [{ opacity: 0 }, { opacity: 0.12, offset: 0.2 },
+       { opacity: 0.62, offset: 0.5 }, { opacity: 0.62 }],
+      { delay: LEMBO, duration: GIRO, easing: 'linear' });
+    anima(buioRetro,
+      [{ opacity: 0.6 }, { opacity: 0.6, offset: 0.36 },
+       { opacity: 0, offset: 0.84 }, { opacity: 0 }],
+      { delay: LEMBO, duration: GIRO, easing: 'linear' });
+    /* L'ombra si allunga, si allarga e svanisce */
     anima(ombraLembo,
-      [{ opacity: 1 }, { opacity: 0 }],
-      { delay: 650, duration: 800, easing: 'ease-out' });
-    anima(interno,
-      [{ opacity: 0, offset: 0 },
-       { opacity: 0, offset: 0.23 },
-       { opacity: 0.85, offset: 0.44 },
-       { opacity: 0.85, offset: 0.79 },
-       { opacity: 0, offset: 1 }],
-      { duration: 3300, easing: 'ease-in-out' });
-    /* 3) La lettera sale dalla bocca superiore, a lembo già
-       ribaltato: stacco lento per attrito, scivolamento morbido,
-       assestamento intera sopra la busta col bordo basso appena
-       infilato nella bocca. Si inclina appena da un lato e si
-       raddrizza, il velo d'ombra si dissolve e la sua ombra
-       morbida compare sulla pergamena e sulla fodera del lembo */
-    var salitaLettera = anima(lettera,
-      [{ transform: 'translateY(0px) rotate(0deg) scale(1)', offset: 0 },
-       { transform: 'translateY(' + (-salita * 0.38) + 'px) ' +
-           'rotate(-0.7deg) scale(1.008)', offset: 0.36 },
-       { transform: 'translateY(' + (-salita * 0.78) + 'px) ' +
-           'rotate(0.35deg) scale(1.015)', offset: 0.72 },
-       { transform: 'translateY(' + (-salita) + 'px) ' +
-           'rotate(0deg) scale(1)', offset: 1 }],
-      { delay: 1720, duration: 1550, easing: 'cubic-bezier(.42,.04,.3,1)' });
-    anima(letteraLuce,
-      [{ opacity: 0.55 }, { opacity: 0 }],
-      { delay: 1720, duration: 1150, easing: 'ease-out' });
-    anima(letteraOmbra,
-      [{ opacity: 0 }, { opacity: 1 }],
-      { delay: 1980, duration: 900, easing: 'ease-out' });
+      [{ opacity: 1, transform: 'translateY(0%) scale(1)', offset: 0 },
+       { opacity: 0.85, transform: 'translateY(2%) scale(1.02,1.05)',
+         offset: 0.3 },
+       { opacity: 0, transform: 'translateY(5%) scale(1.06,1.3)',
+         offset: 1 }],
+      { delay: LEMBO, duration: 900, easing: 'linear' });
+    anima(internoOmbra, [{ opacity: 0.8 }, { opacity: 0 }],
+      { delay: LEMBO + 350, duration: 900 });
+
+    /* L'invito, dentro la busta, alla sua misura reale */
+    var LI = 440, HI = LI * 1360 / 928;
+    var s0 = alto * 0.93 / HI;
+    var x0 = 220 - LI * s0 / 2, y0 = alto * 0.045;
+    /* Esce finché il bordo basso supera i due lati della bocca */
+    var salita = alto * 0.76;
+    function posa(x, y, s, r) {
+      return 'translate(' + x + 'px,' + y + 'px) scale(' + s +
+        ') rotate(' + r + 'deg)';
+    }
+    invito.style.visibility = 'visible';
+    var SFILA = 2020;
+    /* Da qui il lembo, ormai dietro la piega, sta sotto l'invito */
+    var scambio = lembo.animate([{ zIndex: 0 }, { zIndex: 0 }],
+      { delay: LEMBO + GIRO * 0.8, duration: 1, fill: 'forwards' });
+    scambio.startTime = partenza;
+    animazioni.push(scambio);
+    var uscita = anima(invito,
+      [{ transform: posa(x0, y0, s0, 0), offset: 0,
+         easing: 'cubic-bezier(.5,0,.6,.7)' },
+       { transform: posa(x0, y0 - salita * 0.2, s0, -0.5), offset: 0.28,
+         easing: 'cubic-bezier(.35,.35,.3,1)' },
+       { transform: posa(x0, y0 - salita, s0, 0), offset: 1 }],
+      { delay: SFILA, duration: 1250, easing: 'linear' });
+
     /* Rete di sicurezza: in nessun caso la pagina resta chiusa */
-    setTimeout(fineTransizione, 8000);
-    salitaLettera.finished.then(function () {
+    setTimeout(fineTransizione, 8500);
+
+    uscita.finished.then(function () {
       if (paginaRivelata) return;
-      /* 4) La lettera è fuori: passa sul palco a tutto schermo
-         nella stessa posizione e misura al pixel, così può
-         venire verso chi guarda mentre busta e pergamena
-         svaniscono sotto di lei */
-      var r = lettera.getBoundingClientRect();
-      lettera.style.left = r.left + 'px';
-      lettera.style.top = r.top + 'px';
-      lettera.style.width = r.width + 'px';
-      lettera.style.aspectRatio = 'auto';
-      lettera.style.height = r.height + 'px';
-      veloLuce.appendChild(lettera);
-      var dx = window.innerWidth / 2 - (r.left + r.width / 2);
-      var dy = window.innerHeight / 2 - (r.top + r.height / 2);
-      /* Espansione contenuta: la lettera viene verso chi guarda
-         senza ingrandire le scritte a tutto schermo. Prima
-         svaniscono i suoi testi, poi la carta pergamena si
-         dissolve nella pergamena di fondo, e solo dopo la
-         pergamena lascia posto alla hero: in nessun istante le
-         scritte della lettera e quelle della hero sono visibili
-         insieme, e nessun bordo rettangolare attraversa la hero */
-      var scala = Math.min(1.6,
-        Math.max(1.38, window.innerWidth / r.width * 0.94));
-      partenza = document.timeline.currentTime;
-      /* La danza parte ora, ancora coperta da lettera e
-         pergamena: lo scambio poster/video avviene nascosto e
-         alla rivelazione la coppia sta già ballando */
+      /* L'invito è libero: passa davanti a tutto, stessa posizione
+         e misura al pixel */
+      var r = invito.getBoundingClientRect();
+      uscita.cancel();
+      veloLuce.appendChild(invito);
       avviaDanza();
-      anima(letteraTesti,
-        [{ opacity: 1 }, { opacity: 0 }],
-        { delay: 220, duration: 760, easing: 'ease-in-out' });
-      anima(letteraOmbra,
-        [{ opacity: 1 }, { opacity: 0 }],
-        { delay: 520, duration: 720, easing: 'ease-in-out' });
-      var espansione = anima(lettera,
-        [{ transform: 'translate(0px,0px) scale(1)', opacity: 1,
-           offset: 0 },
-         { transform: 'translate(' + dx * 0.6 + 'px,' + dy * 0.6 +
-             'px) scale(' + (1 + (scala - 1) * 0.62) + ')',
-           opacity: 1, offset: 0.42 },
-         { transform: 'translate(' + dx + 'px,' + dy + 'px) ' +
-             'scale(' + scala + ')', opacity: 0, offset: 0.7 },
-         { transform: 'translate(' + dx + 'px,' + dy + 'px) ' +
-             'scale(' + scala + ')', opacity: 0, offset: 1 }],
-        { duration: 2350, easing: 'cubic-bezier(.45,.05,.25,1)' });
-      /* La busta scende e si allontana restando piena, svanisce
-         solo alla fine: niente fase grigia sbiadita sulla
-         pergamena. Poi la pergamena di fondo si dissolve nel
-         tramonto della hero, quando la lettera è già sparita */
+      partenza = document.timeline.currentTime;
+
+      var meta = sposiHero();
+      var sA = r.width / LI;
+      var sB = meta.h / (HI * SPOSI_INVITO.h);
+      var fx = LI * SPOSI_INVITO.x, fy = HI * SPOSI_INVITO.y;
+      var ax = r.left + fx * sA, ay = r.top + fy * sA;
+      /* Avvicinamento a velocità percepita costante: la scala
+         cresce in modo esponenziale, come camminando incontro a un
+         foglio. Il punto fermo sono gli sposi */
+      function curva(t) {
+        return t * t * t * (t * (t * 6 - 15) + 10);
+      }
+      var quadri = [], N = 48;
+      for (var i = 0; i <= N; i++) {
+        var p = curva(i / N);
+        var s = sA * Math.pow(sB / sA, p);
+        var q = Math.abs(sB - sA) < 1e-4 ? p : (s - sA) / (sB - sA);
+        /* metà strada tra i due modi: il foglio si centra presto */
+        q = q * 0.45 + p * 0.55;
+        quadri.push({ transform: posa(ax + (meta.x - ax) * q - fx * s,
+          ay + (meta.y - ay) * q - fy * s, s, 0) });
+      }
+      var ZOOM = 2300;
+      anima(invito, quadri, { duration: ZOOM, easing: 'linear' });
+      /* Staccandosi dalla busta il foglio prende la sua ombra */
+      anima(invitoOmbra,
+        [{ opacity: 0 }, { opacity: 0.8, offset: 0.3 },
+         { opacity: 0.5, offset: 0.7 }, { opacity: 0 }],
+        { duration: 1700, easing: 'linear' });
+      /* Sotto il foglio la busta lascia il posto alla hero, poi la
+         carta svanisce: resta la scena dipinta che, già allineata,
+         si scioglie in quella vera. Mai una pagina vuota */
       anima(involucro,
-        [{ opacity: 1, transform: 'translateY(0px) scale(1)', offset: 0 },
-         { opacity: 1, transform: 'translateY(42px) scale(0.94)',
-           offset: 0.74 },
-         { opacity: 0, transform: 'translateY(64px) scale(0.915)',
-           offset: 1 }],
-        { duration: 1200, easing: 'cubic-bezier(.5,.05,.3,1)' });
-      anima(busta,
-        [{ opacity: 1 }, { opacity: 0 }],
-        { delay: 1080, duration: 1180, easing: 'ease-in-out' });
-      anima(veloCaldo,
-        [{ opacity: 0, offset: 0 },
-         { opacity: 0.55, offset: 0.45 },
-         { opacity: 0, offset: 1 }],
-        { delay: 900, duration: 1400, easing: 'ease-in-out' });
-      anima(palco,
-        [{ transform: 'scale(1.04) translateY(1%)' },
-         { transform: 'scale(1) translateY(0)' }],
-        { delay: 980, duration: 1350 });
-      espansione.finished.then(fineTransizione).catch(function () {});
+        [{ transform: 'translateY(' + discesa + 'px) scale(1)' },
+         { transform: 'translateY(' + (discesa + alto * 0.5) +
+             'px) scale(.9)' }],
+        { delay: 250, duration: 1000, easing: 'cubic-bezier(.5,0,.4,1)' });
+      anima(busta, [{ opacity: 1 }, { opacity: 0 }],
+        { delay: 1250, duration: 600 });
+      anima(invitoCarta, [{ opacity: 1 }, { opacity: 0 }],
+        { delay: 1500, duration: 650 });
+      anima(invitoScena, [{ opacity: 1 }, { opacity: 0 }],
+        { delay: 2050, duration: 520 })
+        .finished.then(fineTransizione).catch(function () {});
+      anima(palco, [{ transform: 'none' }, { transform: 'none' }],
+        { duration: 1 });
     }).catch(function () {});
   }
 
