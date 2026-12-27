@@ -548,6 +548,18 @@
      panoramica ha la fascia pergamena libera in alto; sul
      telefono restano quelli dipinti nell'illustrazione */
   .hero-nomi-pc{display:none}
+
+  /* La frase del biglietto sopra i nomi: compare piano appena
+     l'invito si è sciolto nella hero */
+  .hero-invito{position:absolute;left:0;right:0;top:12.6%;z-index:2;
+    margin:0;text-align:center;pointer-events:none;color:#16264a;
+    font-family:var(--serif);font-style:italic;font-weight:500;
+    font-size:4.7cqw;line-height:1.22;opacity:0}
+  html.aperto .hero-invito{
+    animation:invito-entra 1.8s cubic-bezier(.33,0,.3,1) .15s both}
+  @keyframes invito-entra{
+    from{opacity:0;transform:translateY(6px)}
+    to{opacity:1;transform:none}}
   .danza{position:absolute;left:0;top:49.11%;width:100%;height:40.18%;
     pointer-events:none}
   .danza video{position:absolute;inset:0;width:100%;height:100%;
@@ -1151,9 +1163,16 @@
        pergamena libera dell'illustrazione allargata, stessa
        calligrafia dei nomi sulla busta */
     .hero-nomi-pc{display:block;position:absolute;left:50%;
-      top:15.5%;transform:translateX(-50%);z-index:2;
+      top:20.4%;transform:translateX(-50%);z-index:2;
       width:max-content;max-width:92%;text-align:center;
       pointer-events:none}
+    .hero-invito{top:17%;font-size:clamp(17px,1.75vw,32px)}
+    .hero-invito br{display:none}
+    /* Schermi quasi quadrati: il drappo scende di più */
+    @media (max-aspect-ratio:13/9){
+      .hero-invito{top:17.6%}
+      .palco .hero-nomi-pc{top:20.8%}
+    }
     .hero-nomi-testo{display:block;white-space:nowrap;
       font-family:var(--script);line-height:1.15;color:#16264a;
       font-size:clamp(56px,5.4vw,104px);
@@ -1304,6 +1323,7 @@
     .lembo .sigillo,.luccichio-sigillo{animation:none}
     .danza{display:none}
     .hero-larga{animation:none}
+    html.aperto .hero-invito{animation:none;opacity:1}
     html.aperto .v-giu,html.aperto .scorri-freccia,
     html.aperto .scorri-testo{animation:none}
     html.aperto .scorri-freccia::before{display:none}
@@ -1326,7 +1346,7 @@
   html.chiuso,html.chiuso body{height:auto;overflow:visible}
   .palco{transform:none;pointer-events:auto}
   .menu-hero a{pointer-events:auto}
-  html:not(.aperto) .v-giu{opacity:1}
+  html:not(.aperto) .v-giu,.hero-invito{opacity:1}
   .rivela{opacity:1;transform:none}
   .linea-tempo{--riempimento:1}
   .linea-testa{display:none}
@@ -1410,6 +1430,7 @@
            fetchpriority="high" alt="" aria-hidden="true">
       <img class="hero-larga" src="assets/asset-fc97b511fd82.webp"
            fetchpriority="high" alt="" aria-hidden="true">
+      <p class="hero-invito">Con gioia vi invitiamo<br> al matrimonio di</p>
       <div class="hero-nomi-pc" aria-hidden="true">
         <span class="hero-nomi-testo">Salvatore <span class="e">&amp;</span> Federica</span>
         <span class="hero-data-testo">14 GIUGNO 2027</span>
