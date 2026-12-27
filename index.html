@@ -453,7 +453,13 @@
      livello a tutto schermo e da lì si avvicina fino alla hero */
   #velo-luce{position:fixed;inset:0;z-index:85;pointer-events:none;
     overflow:hidden}
-  #velo-luce .invito{position:absolute;left:0;top:0;margin:0}
+  /* Copia già pronta sulla scheda grafica, invisibile: allo scambio
+     non c'è nulla da spostare né da decodificare */
+  #velo-luce .invito{position:absolute;left:0;top:0;margin:0;
+    visibility:visible;opacity:0;will-change:transform,opacity}
+  /* Il respiro della hero panoramica parte solo a busta aperta:
+     durante il passaggio deve combaciare con l'invito */
+  html:not(.aperto) .hero-larga{animation:none!important}
 
   main{position:relative;z-index:1}
 
@@ -587,6 +593,7 @@
      la hero si rivela: freccia che scende e torna, anello
      dorato che si allarga e svanisce, scritta che respira in
      sincrono. Solo transform e opacity */
+  html:not(.aperto) .v-giu{opacity:0}
   html.aperto .v-giu{animation:scorri-entra .9s cubic-bezier(.22,.61,.21,1) .35s both}
   html.aperto .scorri-freccia{
     animation:scorri-rimbalza 2.6s ease-in-out 1.3s infinite}
@@ -1319,6 +1326,7 @@
   html.chiuso,html.chiuso body{height:auto;overflow:visible}
   .palco{transform:none;pointer-events:auto}
   .menu-hero a{pointer-events:auto}
+  html:not(.aperto) .v-giu{opacity:1}
   .rivela{opacity:1;transform:none}
   .linea-tempo{--riempimento:1}
   .linea-testa{display:none}
@@ -1352,7 +1360,6 @@
       <span class="interno-ombra"></span>
       <div class="invito">
         <span class="invito-ombra"></span>
-        <img class="invito-scena" src="assets/busta-scena.webp" alt="">
         <img class="invito-carta" src="assets/busta-invito.webp" alt="">
       </div>
       <img class="strato busta-tasca" src="assets/busta-tasca.webp" alt="" fetchpriority="high">
@@ -1382,6 +1389,14 @@
   </div>
 </div>
 <div id="velo-luce" aria-hidden="true">
+  <div class="invito">
+    <span class="invito-ombra"></span>
+    <img class="invito-carta" src="assets/busta-invito.webp" alt="">
+    <picture>
+      <source media="(min-width:900px) and (min-aspect-ratio:1/1)" srcset="assets/busta-scena-pc.webp">
+      <img class="invito-scena" src="assets/busta-scena-tel.webp" alt="">
+    </picture>
+  </div>
 </div>
 
 <main>
@@ -1391,7 +1406,7 @@
     <div class="palco" id="palco">
       <img src="assets/asset-10-c44cf633d539.jpg" fetchpriority="high"
            alt="Salvatore e Federica, 14 giugno 2027: coppia che balla un lento al tramonto su una terrazza siciliana con ulivo, lei in abito da sposa aderente, carretto con arance, testa di Moro, lanterne, vasi in maiolica, paese ed Etna sullo sfondo.">
-      <img class="poster-coppia" id="poster-coppia" src="assets/asset-10-c44cf633d539.jpg"
+      <img class="poster-coppia" id="poster-coppia" src="assets/hero-tel-passo.webp"
            fetchpriority="high" alt="" aria-hidden="true">
       <img class="hero-larga" src="assets/asset-fc97b511fd82.webp"
            fetchpriority="high" alt="" aria-hidden="true">
@@ -1683,9 +1698,10 @@
   var ombraLembo = busta.querySelector('.ombra-lembo');
   var internoOmbra = busta.querySelector('.interno-ombra');
   var invito = busta.querySelector('.invito');
-  var invitoOmbra = busta.querySelector('.invito-ombra');
-  var invitoCarta = busta.querySelector('.invito-carta');
-  var invitoScena = busta.querySelector('.invito-scena');
+  var volo = veloLuce.querySelector('.invito');
+  var voloOmbra = volo.querySelector('.invito-ombra');
+  var voloCarta = volo.querySelector('.invito-carta');
+  var voloScena = volo.querySelector('.invito-scena');
   var tocca = busta.querySelector('.tocca');
   var cornice = busta.querySelector('.cornice');
   var alone = busta.querySelector('.alone-busta');
@@ -1728,7 +1744,24 @@
        a tutto schermo da comporre sopra/sotto il video */
     if (posterCoppia) { posterCoppia.remove(); posterCoppia = null; }
   }
-  if (danzaVideo) danzaVideo.addEventListener('playing', danzaPartita);
+  /* Il ballo comincia dal passo in cui gli sposi hanno la stessa
+     posa dell'invito; il poster è quel fotogramma preciso */
+  var PASSO = 1.667;
+  function portaAlPasso() {
+    if (danzaAttiva || !danzaVideo) return;
+    try { danzaVideo.currentTime = PASSO; } catch (e) {}
+  }
+  if (danzaVideo) {
+    if (danzaVideo.readyState >= 1) portaAlPasso();
+    else danzaVideo.addEventListener('loadedmetadata', portaAlPasso,
+      { once: true });
+    danzaVideo.addEventListener('playing', function () {
+      /* Il poster va via solo a fotogramma davvero disegnato */
+      if (danzaVideo.requestVideoFrameCallback) {
+        danzaVideo.requestVideoFrameCallback(danzaPartita);
+      } else { setTimeout(danzaPartita, 80); }
+    }, { once: true });
+  }
   var avvioDanzaInCorso = false;
   function avviaDanza() {
     /* Su PC la hero è l'illustrazione panoramica pulita, senza
@@ -1739,12 +1772,8 @@
         !danzaVideo) return;
     avvioDanzaInCorso = true;
     var promessa = danzaVideo.play();
-    if (promessa && promessa.then) {
-      promessa.then(danzaPartita).catch(function () {
-        avvioDanzaInCorso = false;
-      });
-    } else {
-      danzaPartita();
+    if (promessa && promessa.catch) {
+      promessa.catch(function () { avvioDanzaInCorso = false; });
     }
   }
   document.addEventListener('visibilitychange', function () {
@@ -1763,7 +1792,7 @@
     var lavori = [];
     Array.prototype.slice.call(busta.querySelectorAll('.busta-palco img'))
       .concat([palco.querySelector('img'), posterCoppia,
-        palco.querySelector('.hero-larga')]).forEach(function (img) {
+        palco.querySelector('.hero-larga'), voloCarta, voloScena]).forEach(function (img) {
       if (img && img.decode) lavori.push(img.decode().catch(function () {}));
     });
     if (document.fonts && document.fonts.ready) {
@@ -1803,14 +1832,14 @@
      2) ruota sulla piega, mostra la fodera e si posa dietro;
      3) l'invito si sfila dalla bocca a V, coperto dalla tasca
         finché è dentro;
-     4) appena è libero passa davanti e si avvicina: gli sposi
-        dipinti sull'invito arrivano esattamente sopra quelli
-        della hero, la carta si dissolve e resta la hero. */
+     4) senza mai fermarsi si avvicina a chi guarda; intanto la
+        sua scena diventa quella della hero, già allineata al
+        pixel: quando la carta svanisce la hero è lì sotto. */
 
   /* Dove stanno gli sposi, in frazione dell'immagine: centro e
      altezza. Servono a far combaciare le due scene */
   var SPOSI_INVITO = { x: 0.541, y: 0.450, h: 0.216 };
-  var SPOSI_TEL = { x: 0.524, y: 0.738, h: 0.257 };
+  var SPOSI_TEL = { x: 0.5578, y: 0.7483, h: 0.2710 };
   var SPOSI_PC = { x: 0.489, y: 0.662, h: 0.474 };
   function sposiHero() {
     var w = palco.offsetWidth, h = palco.offsetHeight;
@@ -1838,7 +1867,7 @@
     /* Stesso istante di partenza per tutti gli strati */
     var partenza = document.timeline.currentTime;
     function anima(elemento, quadri, opzioni) {
-      opzioni.fill = 'both';
+      if (!opzioni.fill) opzioni.fill = 'both';
       if (!opzioni.easing) opzioni.easing = 'ease-in-out';
       var a = elemento.animate(quadri, opzioni);
       a.startTime = partenza;
@@ -1926,79 +1955,85 @@
         ') rotate(' + r + 'deg)';
     }
     invito.style.visibility = 'visible';
-    var SFILA = 2020;
+    var SFILA = 2000, USCITA = 1050, VOLO = SFILA + USCITA, ZOOM = 1900;
     /* Da qui il lembo, ormai dietro la piega, sta sotto l'invito */
     var scambio = lembo.animate([{ zIndex: 0 }, { zIndex: 0 }],
       { delay: LEMBO + GIRO * 0.8, duration: 1, fill: 'forwards' });
     scambio.startTime = partenza;
     animazioni.push(scambio);
-    var uscita = anima(invito,
-      [{ transform: posa(x0, y0, s0, 0), offset: 0,
-         easing: 'cubic-bezier(.5,0,.6,.7)' },
-       { transform: posa(x0, y0 - salita * 0.2, s0, -0.5), offset: 0.28,
-         easing: 'cubic-bezier(.35,.35,.3,1)' },
-       { transform: posa(x0, y0 - salita, s0, 0), offset: 1 }],
-      { delay: SFILA, duration: 1250, easing: 'linear' });
+
+    /* Tutto il percorso dell'invito è calcolato prima: esce con
+       un'accelerazione dolce e all'uscita ha ancora velocità, che
+       l'avvicinamento raccoglie e smorza. Nessuna sosta */
+    var SPINTA = 0.8; /* velocità residua, rispetto alla media */
+    function esce(t) {
+      /* cubica con partenza ferma e pendenza finale SPINTA */
+      return (3 - SPINTA) * t * t + (SPINTA - 2) * t * t * t;
+    }
+    var quadri = [], i, t;
+    for (i = 0; i <= 24; i++) {
+      t = i / 24;
+      quadri.push({ transform: posa(x0, y0 - salita * esce(t), s0,
+        -0.5 * Math.sin(Math.PI * t)) });
+    }
+    anima(invito, quadri,
+      { delay: SFILA, duration: USCITA, easing: 'linear' });
+
+    var meta = sposiHero();
+    var sB = meta.h / (HI * SPOSI_INVITO.h);
+    var fx = LI * SPOSI_INVITO.x, fy = HI * SPOSI_INVITO.y;
+    var largoRett = involucro.getBoundingClientRect();
+    var ax = largoRett.left + largo / 2 - LI * s0 / 2 + fx * s0;
+    var ay = cima + discesa + y0 - salita + fy * s0;
+    /* La scala cresce in modo esponenziale, come camminando
+       incontro a un foglio; il punto fermo sono gli sposi */
+    function curva(t) { return t * t * (3 - 2 * t); }
+    var spintaPx = salita * SPINTA / USCITA; /* px al ms */
+    var SMORZA = 260;
+    quadri = [];
+    for (i = 0; i <= 60; i++) {
+      t = i / 60;
+      var p = curva(t);
+      var s = s0 * Math.pow(sB / s0, p);
+      var q = 0.45 * (s - s0) / (sB - s0) + 0.55 * p;
+      var scia = spintaPx * SMORZA *
+        (1 - Math.exp(-t * ZOOM / SMORZA)) * (1 - p);
+      quadri.push({ transform: posa(ax + (meta.x - ax) * q - fx * s,
+        ay + (meta.y - ay) * q - scia - fy * s, s, 0) });
+    }
+    anima(volo, quadri, { delay: VOLO, duration: ZOOM, easing: 'linear' });
+    /* Scambio fra le due copie identiche: prima compare quella
+       davanti, un attimo dopo sparisce quella nella busta */
+    anima(volo, [{ opacity: 0 }, { opacity: 1 }],
+      { delay: VOLO, duration: 1, easing: 'linear' });
+    anima(invito, [{ opacity: 1 }, { opacity: 0 }],
+      { delay: VOLO + 60, duration: 1, easing: 'linear' });
+    anima(voloOmbra,
+      [{ opacity: 0 }, { opacity: 0.8, offset: 0.35 },
+       { opacity: 0.4, offset: 0.7 }, { opacity: 0 }],
+      { delay: VOLO, duration: 1500, easing: 'linear' });
+    /* La busta resta indietro e scende dietro il foglio */
+    anima(involucro,
+      [{ transform: 'translateY(' + discesa + 'px) scale(1)' },
+       { transform: 'translateY(' + (discesa + alto * 0.5) +
+           'px) scale(.9)' }],
+      { delay: VOLO, duration: 1100, easing: 'cubic-bezier(.4,0,.4,1)',
+        fill: 'forwards' });
+    /* Mentre il foglio è in movimento la scena dipinta diventa
+       quella della hero, stessa posa; poi pagina e carta si
+       sciolgono insieme sopra una hero identica */
+    anima(voloScena, [{ opacity: 0 }, { opacity: 1 }],
+      { delay: VOLO + ZOOM * 0.34, duration: ZOOM * 0.38 });
+    anima(busta, [{ opacity: 1 }, { opacity: 0 }],
+      { delay: VOLO + ZOOM * 0.56, duration: ZOOM * 0.36 });
+    var arrivo = anima(voloCarta, [{ opacity: 1 }, { opacity: 0 }],
+      { delay: VOLO + ZOOM * 0.68, duration: ZOOM * 0.36 });
+    anima(palco, [{ transform: 'none' }, { transform: 'none' }],
+      { duration: 1 });
 
     /* Rete di sicurezza: in nessun caso la pagina resta chiusa */
     setTimeout(fineTransizione, 8500);
-
-    uscita.finished.then(function () {
-      if (paginaRivelata) return;
-      /* L'invito è libero: passa davanti a tutto, stessa posizione
-         e misura al pixel */
-      var r = invito.getBoundingClientRect();
-      uscita.cancel();
-      veloLuce.appendChild(invito);
-      avviaDanza();
-      partenza = document.timeline.currentTime;
-
-      var meta = sposiHero();
-      var sA = r.width / LI;
-      var sB = meta.h / (HI * SPOSI_INVITO.h);
-      var fx = LI * SPOSI_INVITO.x, fy = HI * SPOSI_INVITO.y;
-      var ax = r.left + fx * sA, ay = r.top + fy * sA;
-      /* Avvicinamento a velocità percepita costante: la scala
-         cresce in modo esponenziale, come camminando incontro a un
-         foglio. Il punto fermo sono gli sposi */
-      function curva(t) {
-        return t * t * t * (t * (t * 6 - 15) + 10);
-      }
-      var quadri = [], N = 48;
-      for (var i = 0; i <= N; i++) {
-        var p = curva(i / N);
-        var s = sA * Math.pow(sB / sA, p);
-        var q = Math.abs(sB - sA) < 1e-4 ? p : (s - sA) / (sB - sA);
-        /* metà strada tra i due modi: il foglio si centra presto */
-        q = q * 0.45 + p * 0.55;
-        quadri.push({ transform: posa(ax + (meta.x - ax) * q - fx * s,
-          ay + (meta.y - ay) * q - fy * s, s, 0) });
-      }
-      var ZOOM = 2300;
-      anima(invito, quadri, { duration: ZOOM, easing: 'linear' });
-      /* Staccandosi dalla busta il foglio prende la sua ombra */
-      anima(invitoOmbra,
-        [{ opacity: 0 }, { opacity: 0.8, offset: 0.3 },
-         { opacity: 0.5, offset: 0.7 }, { opacity: 0 }],
-        { duration: 1700, easing: 'linear' });
-      /* Sotto il foglio la busta lascia il posto alla hero, poi la
-         carta svanisce: resta la scena dipinta che, già allineata,
-         si scioglie in quella vera. Mai una pagina vuota */
-      anima(involucro,
-        [{ transform: 'translateY(' + discesa + 'px) scale(1)' },
-         { transform: 'translateY(' + (discesa + alto * 0.5) +
-             'px) scale(.9)' }],
-        { delay: 250, duration: 1000, easing: 'cubic-bezier(.5,0,.4,1)' });
-      anima(busta, [{ opacity: 1 }, { opacity: 0 }],
-        { delay: 1250, duration: 600 });
-      anima(invitoCarta, [{ opacity: 1 }, { opacity: 0 }],
-        { delay: 1500, duration: 650 });
-      anima(invitoScena, [{ opacity: 1 }, { opacity: 0 }],
-        { delay: 2050, duration: 520 })
-        .finished.then(fineTransizione).catch(function () {});
-      anima(palco, [{ transform: 'none' }, { transform: 'none' }],
-        { duration: 1 });
-    }).catch(function () {});
+    arrivo.finished.then(fineTransizione).catch(function () {});
   }
 
   /* Col mouse (PC) il pulsante dice «Clicca», sul telefono
