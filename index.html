@@ -551,10 +551,11 @@
 
   /* La frase del biglietto sopra i nomi: compare piano appena
      l'invito si è sciolto nella hero */
-  .hero-invito{position:absolute;left:0;right:0;top:12.6%;z-index:2;
+  .hero-invito{position:absolute;left:0;right:0;top:14.4%;z-index:2;
+    white-space:nowrap;
     margin:0;text-align:center;pointer-events:none;color:#16264a;
     font-family:var(--serif);font-style:italic;font-weight:500;
-    font-size:4.7cqw;line-height:1.22;opacity:0}
+    font-size:4.5cqw;line-height:1.22;opacity:0}
   html.aperto .hero-invito{
     animation:invito-entra 1.8s cubic-bezier(.33,0,.3,1) .15s both}
   @keyframes invito-entra{
@@ -1167,7 +1168,6 @@
       width:max-content;max-width:92%;text-align:center;
       pointer-events:none}
     .hero-invito{top:17%;font-size:clamp(17px,1.75vw,32px)}
-    .hero-invito br{display:none}
     /* Schermi quasi quadrati: il drappo scende di più */
     @media (max-aspect-ratio:13/9){
       .hero-invito{top:17.6%}
@@ -1430,7 +1430,7 @@
            fetchpriority="high" alt="" aria-hidden="true">
       <img class="hero-larga" src="assets/asset-fc97b511fd82.webp"
            fetchpriority="high" alt="" aria-hidden="true">
-      <p class="hero-invito">Con gioia vi invitiamo<br> al matrimonio di</p>
+      <p class="hero-invito">Con gioia vi invitiamo al matrimonio di</p>
       <div class="hero-nomi-pc" aria-hidden="true">
         <span class="hero-nomi-testo">Salvatore <span class="e">&amp;</span> Federica</span>
         <span class="hero-data-testo">14 GIUGNO 2027</span>
