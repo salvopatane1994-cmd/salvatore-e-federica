@@ -19,7 +19,7 @@
 <link rel="preload" as="image" href="assets/asset-07-f3340617e847.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/asset-08-ed2e8fc2c6a7.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/asset-09-72b6f8c6a18f.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/asset-10-c44cf633d539.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/hero-tel-base.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/asset-fc97b511fd82.webp" fetchpriority="high" media="(min-width:900px) and (min-aspect-ratio:1/1)">
 <style>
   /* Calligrafia dei nomi sulla busta (Beau Rivage), incorporata nel
@@ -549,13 +549,13 @@
      telefono restano quelli dipinti nell'illustrazione */
   .hero-nomi-pc{display:none}
 
-  /* La frase del biglietto sopra i nomi: compare piano appena
+  /* La frase d'invito fra i nomi e la data: compare piano appena
      l'invito si è sciolto nella hero */
-  .hero-invito{position:absolute;left:0;right:0;top:14.4%;z-index:2;
+  .hero-invito{position:absolute;left:0;right:0;top:27.35%;z-index:2;
     white-space:nowrap;
     margin:0;text-align:center;pointer-events:none;color:#16264a;
     font-family:var(--serif);font-style:italic;font-weight:500;
-    font-size:4.5cqw;line-height:1.22;opacity:0}
+    font-size:4cqw;line-height:1.22;opacity:0}
   html.aperto .hero-invito{
     animation:invito-entra 1.8s cubic-bezier(.33,0,.3,1) .15s both}
   @keyframes invito-entra{
@@ -1164,15 +1164,13 @@
        pergamena libera dell'illustrazione allargata, stessa
        calligrafia dei nomi sulla busta */
     .hero-nomi-pc{display:block;position:absolute;left:50%;
-      top:20.4%;transform:translateX(-50%);z-index:2;
+      top:15.5%;transform:translateX(-50%);z-index:2;
       width:max-content;max-width:92%;text-align:center;
       pointer-events:none}
-    .hero-invito{top:17%;font-size:clamp(17px,1.75vw,32px)}
-    /* Schermi quasi quadrati: il drappo scende di più */
-    @media (max-aspect-ratio:13/9){
-      .hero-invito{top:17.6%}
-      .palco .hero-nomi-pc{top:20.8%}
-    }
+    /* Su PC la frase sta nel blocco di testo, fra nomi e data */
+    .palco>.hero-invito{display:none}
+    .hero-nomi-pc .hero-invito{display:block;position:static;
+      font-size:clamp(17px,1.62vw,31px);margin-top:.15em}
     .hero-nomi-testo{display:block;white-space:nowrap;
       font-family:var(--script);line-height:1.15;color:#16264a;
       font-size:clamp(56px,5.4vw,104px);
@@ -1424,15 +1422,16 @@
     <div class="hero-sfondo" aria-hidden="true"><img src="assets/asset-12-98206a96cd61.webp" alt=""></div>
     <h1 class="sr-only">Salvatore e Federica — 14 giugno 2027, Torre Archirafi e Acireale</h1>
     <div class="palco" id="palco">
-      <img src="assets/asset-10-c44cf633d539.jpg" fetchpriority="high"
+      <img src="assets/hero-tel-base.webp" fetchpriority="high"
            alt="Salvatore e Federica, 14 giugno 2027: coppia che balla un lento al tramonto su una terrazza siciliana con ulivo, lei in abito da sposa aderente, carretto con arance, testa di Moro, lanterne, vasi in maiolica, paese ed Etna sullo sfondo.">
-      <img class="poster-coppia" id="poster-coppia" src="assets/hero-tel-passo.webp"
+      <img class="poster-coppia" id="poster-coppia" src="assets/hero-tel-passo2.webp"
            fetchpriority="high" alt="" aria-hidden="true">
       <img class="hero-larga" src="assets/asset-fc97b511fd82.webp"
            fetchpriority="high" alt="" aria-hidden="true">
-      <p class="hero-invito">Con gioia vi invitiamo al matrimonio di</p>
+      <p class="hero-invito">Con gioia vi invitiamo al nostro matrimonio</p>
       <div class="hero-nomi-pc" aria-hidden="true">
         <span class="hero-nomi-testo">Salvatore <span class="e">&amp;</span> Federica</span>
+        <span class="hero-invito">Con gioia vi invitiamo al nostro matrimonio</span>
         <span class="hero-data-testo">14 GIUGNO 2027</span>
       </div>
       <div class="danza" id="danza" aria-hidden="true">
